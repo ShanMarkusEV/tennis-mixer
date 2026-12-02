@@ -259,6 +259,7 @@ textarea:focus,.linkin:focus,.pinin:focus{box-shadow:3px 3px 0 var(--lime)}
 .grow-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;color:var(--text);cursor:pointer;font:inherit}
 .grow-row:last-child{border-bottom:0}.grow-row b{display:block;font-size:15px}.grow-row small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
 .grow-row small.note{font-style:italic}
+button.grow-row .ic{width:16px;height:16px;color:var(--muted)}
 .res-pill{flex:none;min-width:38px;height:30px;padding:0 8px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:var(--warn)}
 .res-pill.W{background:var(--green)}.res-pill.coach{background:var(--surface-2);border:2px solid var(--edge);font-size:16px}
 .stats{display:flex;justify-content:space-around;text-align:center;padding:14px 8px}
@@ -578,7 +579,7 @@ details.past .match{box-shadow:none}
 
 <script>
 // Bump with every release (also reported with usage counts, so we can see which versions are in use).
-const APP_VERSION = '0.12.5';
+const APP_VERSION = '0.12.6';
 const KEY = 'tennis-mixer-v1';
 // Where this visit came in (read before routing rewrites the address), for the "where do players come from" count.
 const ENTRY = {path: location.pathname, ref: document.referrer};
@@ -1700,9 +1701,11 @@ rotateTip.i = 0;
 
 // Log (or edit) one game: the result, then the score (optional). Then a short celebration, like finishing a
 // lesson. What went well and badly is noted once per session (openNotesSheet), not per game.
-function openGameSheet(i) {
-  const op = openPlay();
+// With an id it edits a finished session from its summary: same sheet, no celebration.
+function openGameSheet(i, id) {
+  const op = id ? playById(id) : openPlay();
   if (!op) return;
+  const past = !!op.ended_at;
   const old = i != null ? op.games[i] : null, num = i != null ? i + 1 : op.games.length + 1;
   const g = old ? {res: old.res, me: old.me, opp: old.opp} : {res: null, me: null, opp: null};
   let stepNo = 0, done = null;
@@ -1755,7 +1758,7 @@ function openGameSheet(i) {
     if (!game.note) delete game.note;
     if (old) op.games[i] = game; else op.games.push(game);
     op.dirty = true; saveDiary(); render();
-    if (old) { close(); toast('Tersimpan'); return; }
+    if (old || past) { close(); toast('Tersimpan'); return; }
     track('play_game', {res: game.res});
     const st = streakOf(op.games), r = wl(op.games), bad = (op.bad || [])[0];
     done = {res: game.res, head: pick(game.res === 'W' ? WIN_TOAST : LOSS_TOAST),
@@ -1872,8 +1875,10 @@ function viewRingkasan() {
       <span class="delta ${pr.after >= pr.before ? 'up' : 'down'}">${fmtDelta(toScore(pr.after) - toScore(pr.before))}</span></div>
       ${p.format === 'double' && wl(p.games).l ? '<p class="hint">Double: kalah dihitung setengah, karena sebagian bukan salah kamu.</p>' : ''}`
     : user && p.ended_at && p.games.length ? `<p class="hint">${ic('trophy')}Level 10nis kamu diperbarui setelah sesi ini tersimpan.</p>` : '')(playRatings && playRatings[p.id])}
-  ${p.games.length ? `<div class="card glist">${p.games.map((g, i) => `<div class="grow-row"><span class="res-pill ${g.res}">${g.res === 'W' ? '✓' : '✕'}</span>
-    <span class="grow"><b>Game ${i + 1}${scoreText(g) ? ` · ${scoreText(g)}` : ''}</b>${g.note ? `<small class="note">“${esc(g.note)}”</small>` : ''}</span></div>`).join('')}</div>` : ''}
+  ${p.games.length ? `<div class="card glist">${p.games.map((g, i) => `<button class="grow-row" onclick="openGameSheet(${i}, '${p.id}')" aria-label="Ubah game ${i + 1}"><span class="res-pill ${g.res}">${g.res === 'W' ? '✓' : '✕'}</span>
+    <span class="grow"><b>Game ${i + 1}${scoreText(g) ? ` · ${scoreText(g)}` : ''}</b>${g.note ? `<small class="note">“${esc(g.note)}”</small>` : ''}</span>${ic('pen')}</button>`).join('')}</div>` : ''}
+  ${p.ended_at ? `<div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><small class="muted">${p.games.length ? 'Tap game untuk ubah hasil atau skor.' : 'Belum ada game.'}</small>
+    <button class="btn sm soft" onclick="openGameSheet(undefined, '${p.id}')">${ic('plus')}Tambah game</button></div>` : ''}
   ${good.length ? `<div class="sec-head"><p class="label">👍 Yang jalan bagus</p></div>
     <div class="card">${good.map(x => `<p style="margin:4px 0;font-weight:700">${esc(GOOD_LINE[x.t])} 👏${x.k > 1 ? ` <span class="muted">(${x.k} game)</span>` : ''}</p>`).join('')}</div>` : ''}
   ${bad.length ? `<div class="sec-head"><p class="label">🎯 Yang perlu diperbaiki</p></div>${bad.map(x => coachCard(x.t, x.k > 1 ? x.k : 0)).join('')}`
@@ -2084,7 +2089,7 @@ async function playCard(id) {
 async function drawPlayPreview() {
   const img = document.getElementById('cardprev');
   if (!img || !page || page.kind !== 'ringkasan') return;
-  const id = page.slug, key = [id, playPhoto[id] ? playPhoto[id].src : '', cardOpt.frame, cardOpt.theme, playById(id).games.length].join('|');
+  const id = page.slug, key = [id, playPhoto[id] ? playPhoto[id].src : '', cardOpt.frame, cardOpt.theme, JSON.stringify(playById(id).games.map(g => [g.res, g.me, g.opp]))].join('|');
   if (drawPlayPreview.key === key && drawPlayPreview.url) { img.src = drawPlayPreview.url; return; }
   const c = await playCard(id);
   drawPlayPreview.key = key; drawPlayPreview.url = c.toDataURL('image/jpeg', .8);
