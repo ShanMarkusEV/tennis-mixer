@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark alone, for the start screen on Android 11 and earlier. The "1" is dark on the light page, white on the dark one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M21,76V42l-9,5V35l14,-9h9v50z" android:fillColor="@color/splash_ink" />
+    <path android:pathData="M39,51a25,25 0 1,0 50,0a25,25 0 1,0 -50,0z" android:fillColor="#C6EF3A" />
+    <group>
+        <clip-path android:pathData="M39,51a25,25 0 1,0 50,0a25,25 0 1,0 -50,0z" />
+        <path android:pathData="M44.5,29.5c15,11 15,32 0,43M83.5,29.5c-15,11 -15,32 0,43" android:strokeColor="#101612" android:strokeWidth="4" />
+    </group>
+</vector>

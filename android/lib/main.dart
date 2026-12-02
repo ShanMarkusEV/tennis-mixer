@@ -8,6 +8,7 @@ import 'coaching/coaching_state.dart';
 import 'diary/models.dart';
 import 'gear/gear_screens.dart';
 import 'gear/gear_state.dart';
+import 'intro.dart';
 import 'l10n.dart';
 import 'mabar/mabar_screen.dart';
 import 'screens/beranda.dart';
@@ -40,9 +41,11 @@ class TennisApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: appTheme(Brightness.light),
     darkTheme: appTheme(Brightness.dark),
-    home: ListenableBuilder(
-      listenable: Listenable.merge([state, coaching, lang]),
-      builder: (context, _) => Home(state: state, gear: gear, coaching: coaching),
+    home: IntroOverlay(
+      child: ListenableBuilder(
+        listenable: Listenable.merge([state, coaching, lang]),
+        builder: (context, _) => Home(state: state, gear: gear, coaching: coaching),
+      ),
     ),
   );
 }
