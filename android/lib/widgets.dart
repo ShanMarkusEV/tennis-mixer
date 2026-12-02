@@ -175,12 +175,21 @@ class CoachCard extends StatelessWidget {
 
 /// The page frame: scrolls, keeps to a phone-width column, 16px side gutters.
 class AppPage extends StatelessWidget {
-  const AppPage({super.key, required this.children});
+  const AppPage({super.key, required this.children, this.onRefresh});
   final List<Widget> children;
+  final Future<void> Function()? onRefresh; // pull down to reload from the server
   @override
-  Widget build(BuildContext context) => SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: children),
-      );
+  Widget build(BuildContext context) {
+    final list = ListView(
+        physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: children);
+    return SafeArea(
+      child: onRefresh == null
+          ? list
+          : RefreshIndicator(onRefresh: onRefresh!, color: Palette.limeInk, backgroundColor: Palette.lime, child: list),
+    );
+  }
 }
 
 class Kicker extends StatelessWidget {

@@ -2,6 +2,7 @@
 // what went well, coaching for what didn't, the note, and the share picture.
 import 'package:material_ui/material_ui.dart';
 
+import '../account/save_nudge.dart';
 import '../app_state.dart';
 import '../diary/content.dart';
 import '../diary/logic.dart';
@@ -124,6 +125,7 @@ class SummaryScreen extends StatelessWidget {
                     ? Text('“${p.lesson}”', style: const TextStyle(fontStyle: FontStyle.italic, height: 1.4))
                     : Muted(t('Satu hal yang kamu pelajari hari ini? Contoh: kalau ragu, crosscourt aja', 'One thing you learned today? Example: when not sure, go crosscourt'), size: 14),
               ),
+              if (showShare) SaveNudge(app: state), // guests, from the second finished session
               if (showShare) ShareSection(state: state, play: p),
               const SizedBox(height: 12),
               Center(

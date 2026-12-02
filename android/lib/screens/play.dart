@@ -1,8 +1,10 @@
 // The Main tab (the web app's /catat): start a session, then log each game while playing, until "Selesai main".
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../coaching/coaching_logic.dart';
+import '../coaching/coaching_screens.dart';
 import '../coaching/coaching_state.dart';
 import '../diary/content.dart';
 import '../diary/logic.dart';
@@ -49,6 +51,7 @@ class _PlayScreenState extends State<PlayScreen> {
     }
     if (!await showNotesSheet(context, state, op, finishing: true)) return;
     state.finishPlay(op);
+    HapticFeedback.heavyImpact(); // a firm buzz: the session is done
     widget.onFinished(op);
   }
 
@@ -96,7 +99,15 @@ class _PlayScreenState extends State<PlayScreen> {
       ),
       PrimaryButton(
           label: t('Mulai main', 'Start playing'), icon: Icons.sports_tennis, onPressed: () => state.startPlay(place: place.text, format: state.lastFormat)),
-      const SizedBox(height: 14),
+      const SizedBox(height: 10),
+      // Not playing today but had a lesson: the coaching note starts here too.
+      PinBar(
+        leading: const CoachPill(),
+        title: t('Habis coaching?', 'Just had coaching?'),
+        subtitle: t('Catat yang diajarkan, kata kunci, dan PR-nya', 'Log what you were taught, the key words, and the homework'),
+        onTap: () => openCoachingForm(context, widget.coaching),
+      ),
+      const SizedBox(height: 4),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Label('💡 Tips'),

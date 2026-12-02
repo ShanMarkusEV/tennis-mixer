@@ -98,7 +98,7 @@ class _GearScreenState extends State<GearScreen> {
         builder: (context, _) {
           final gear = widget.gear, c = context.c;
           if (gear.rackets.isEmpty) {
-            return AppPage(children: [
+            return AppPage(onRefresh: gear.refresh, children: [
               const Kicker('Gear'),
               TitleText(t('Raket kamu', 'Your rackets')),
               const SizedBox(height: 30),
@@ -115,7 +115,7 @@ class _GearScreenState extends State<GearScreen> {
               PrimaryButton(label: t('Tambah raket', 'Add a racket'), icon: Icons.add, onPressed: () => _openForm(context, gear, 'new')),
             ]);
           }
-          return AppPage(children: [
+          return AppPage(onRefresh: gear.refresh, children: [
             const Kicker('Gear'),
             TitleText(t('Raket kamu', 'Your rackets')),
             Muted(t('Tension, umur senar, dan kapan waktunya ganti.', 'Tension, string age, and when to restring.'), size: 15),

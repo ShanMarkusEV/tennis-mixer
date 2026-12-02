@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'account/saya_screen.dart';
 import 'app_state.dart';
+import 'cans/can_widgets.dart';
 import 'coaching/coaching_state.dart';
 import 'diary/models.dart';
 import 'gear/gear_screens.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
   final state = await AppState.load();
   state.start();
   final gear = await GearState.load(state);
+  await CanStore.init();
   final coaching = await CoachingState.load(state);
   state.track('open');
   runApp(TennisApp(state: state, gear: gear, coaching: coaching));
@@ -60,10 +62,33 @@ class Home extends StatefulWidget {
   State<Home> createState() => _HomeState();
 }
 
-class _HomeState extends State<Home> {
+class _HomeState extends State<Home> with WidgetsBindingObserver {
   int tab = 0;
   bool _mabarSeen = false;
   final _mabarKey = GlobalKey();
+  DateTime _fresh = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Back to the front: pick up what changed on the web or another phone. At most once a minute.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s != AppLifecycleState.resumed || DateTime.now().difference(_fresh) < const Duration(minutes: 1)) return;
+    _fresh = DateTime.now();
+    widget.state.refresh();
+    widget.gear.refresh();
+    widget.coaching.refresh();
+  }
 
   void _summary(Play p) => Navigator.of(context).push(
     MaterialPageRoute(
@@ -92,6 +117,12 @@ class _HomeState extends State<Home> {
             onFinished: (p) {
               setState(() => tab = 0);
               _summary(p);
+              // Was this the week's first check-in? Then its ball drops into the can, over the summary.
+              final list = widget.coaching.list;
+              final before = CanStore.now(widget.state, list, withoutPlay: p.id), after = CanStore.now(widget.state, list);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) celebrateIfEarned(context, before: before, after: after);
+              });
             },
           )
         : tab == 4

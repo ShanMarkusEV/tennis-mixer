@@ -1,9 +1,11 @@
 // "Catatan coaching" (the web app's /coaching): after a coaching session the player notes, once, what was
 // practised, the coach's cue words, homework (PR) and a target. Between sessions it shows on Beranda.
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../cans/can_widgets.dart';
 import '../diary/content.dart';
 import '../diary/logic.dart';
 import '../l10n.dart';
@@ -280,7 +282,10 @@ class _CoachingFormScreenState extends State<CoachingFormScreen> {
       'note': note.text,
     }, old);
     if (row == null) return toast(context, t('Pilih yang dilatih atau tulis kata kunci dari pelatih dulu', "Pick what you practiced or write the coach's cue words first"));
+    final before = CanStore.now(st.app, st.list, withoutCoaching: row['id'] as String);
     st.save(row);
+    HapticFeedback.heavyImpact(); // a firm buzz: the note is saved
+    final after = CanStore.now(st.app, st.list);
     if (old == null) {
       st.app.track('les_save', {'topics': topicsOf(row).length, 'cues': cuesOf(row).length, 'pr': row['homework'] != null});
     }
@@ -289,6 +294,10 @@ class _CoachingFormScreenState extends State<CoachingFormScreen> {
     old == null
         ? nav.pushReplacement(MaterialPageRoute(builder: (_) => CoachingDetailScreen(st: st, id: row['id'] as String)))
         : nav.pop();
+    // The week's first check-in: its ball drops into the can.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (nav.mounted) celebrateIfEarned(nav.context, before: before, after: after);
+    });
   }
 
   @override

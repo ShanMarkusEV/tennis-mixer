@@ -273,7 +273,7 @@ class _SayaScreenState extends State<SayaScreen> {
         ),
     ];
 
-    return AppPage(children: [
+    return AppPage(onRefresh: app.refresh, children: [
       TitleText(t('Saya', 'Me')),
       Muted(
           user == null || anon

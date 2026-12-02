@@ -49,6 +49,8 @@ class AppState extends ChangeNotifier {
   Onboard? onboard;
   Me? me;
   Map<String, ({double before, double after})>? playRatings; // play id -> rating before and after
+  /// My level change over the last 7 days and how many of the players of the week before it beats (counts only).
+  ({double gain, int beat, int others})? levelWeek;
   bool _syncing = false, _loading = false;
   Timer? _syncTimer;
   StreamSubscription<AuthState>? _authSub;
@@ -56,6 +58,14 @@ class AppState extends ChangeNotifier {
   SupabaseClient get _sb => Supabase.instance.client;
   User? get user => _sb.auth.currentUser;
   bool get isAnon => user?.isAnonymous ?? false;
+
+  // The "save to Google" card for guests: closing it hides it for two weeks.
+  static const _nudgeKey = '10nis-save-nudge-until';
+  bool get saveNudgeSnoozed => DateTime.now().millisecondsSinceEpoch < (_prefs.getInt(_nudgeKey) ?? 0);
+  void snoozeSaveNudge() {
+    _prefs.setInt(_nudgeKey, DateTime.now().add(const Duration(days: 14)).millisecondsSinceEpoch);
+    notifyListeners();
+  }
 
   Play? get openPlay => diary.where((p) => p.open).firstOrNull;
   Play? playById(String id) => diary.where((p) => p.id == id).firstOrNull;
@@ -82,6 +92,7 @@ class AppState extends ChangeNotifier {
     _authSub = _sb.auth.onAuthStateChange.listen((_) {
       me = null;
       playRatings = null;
+      levelWeek = null;
       notifyListeners();
       if (user != null) {
         queueSync();
@@ -280,6 +291,13 @@ class AppState extends ChangeNotifier {
         for (final x in pr) x['play_id'] as String: (before: (x['before'] as num).toDouble(), after: (x['after'] as num).toDouble())
       };
       notifyListeners();
+      // Extra: without it the card just has no comparison line.
+      try {
+        final w = await _sb.rpc('my_level_week') as Map<String, dynamic>?;
+        final g = (w?['gain'] as num?)?.toDouble();
+        levelWeek = g == null ? null : (gain: g, beat: (w?['beat'] as num?)?.toInt() ?? 0, others: (w?['others'] as num?)?.toInt() ?? 0);
+        notifyListeners();
+      } catch (_) {}
     } catch (e) {
       report('rating', e);
     }
