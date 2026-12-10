@@ -54,3 +54,26 @@ export function activityKey(startMs, venue) {
   return `${wib.slice(0, 10)}|${wib.slice(11, 13)}|${token}`;
 }
 export const wibDate = startMs => startMs && !isNaN(startMs) ? new Date(startMs + 7 * 3600e3).toISOString().slice(0, 10) : null;
+
+// ---------- coaching or mabar? ----------
+// Guesses what kind of activity a Kuyy/Reclub link is, so "Mulai main" can open the right form. Each distinct
+// word counts once: 3 points in the title, 2 in the host's tags, 1 in the description. Reclub's sport format 2
+// was set on 9 of 10 sampled coaching classes and on none of 11 mabar sessions, and only mabar sessions had a
+// match setup, so those count 5. A lead of 3 or more is "sure"; anything closer, the app asks.
+const COACH_WORDS = /\b(coach(es|ing)?|pelatih|kelas|class(es)?|les|lessons?|clinic|klinik|drill(s|ing)?|training|teknik|private|asisten|assistant|privat)\b/g;
+const MABAR_WORDS = /\b(mabar|main bareng|games?|sparring|fun match|match(es)?|open play|round robin|americano|turnamen|tournament|fun play|doubles?)\b/g;
+const COACH_TAG = /coach|kelas|class|lesson|clinic|drill|latihan/, MABAR_TAG = /mabar|game|match|sparring/;
+const distinct = (text, re) => new Set((String(text || '').toLowerCase().match(re) || []).map(w => w.slice(0, 5))).size;
+export function guessKind({title, notes, tags, reclubFormat, matchSetup}) {
+  let coach = 3 * distinct(title, COACH_WORDS) + Math.min(4, distinct(notes, COACH_WORDS));
+  let mabar = 3 * distinct(title, MABAR_WORDS) + Math.min(4, distinct(notes, MABAR_WORDS));
+  for (const t of tags || []) {
+    const s = String(t).toLowerCase();
+    if (COACH_TAG.test(s)) coach += 2; else if (MABAR_TAG.test(s)) mabar += 2;
+  }
+  if (reclubFormat === 2) coach += 5;
+  else if (reclubFormat === 1 || reclubFormat === 4) mabar += 1;
+  if (matchSetup) mabar += 5;
+  if (!coach && !mabar) return null;
+  return {kind: coach >= mabar ? 'coaching' : 'mabar', sure: Math.abs(coach - mabar) >= 3, coach, mabar};
+}

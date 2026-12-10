@@ -1,5 +1,6 @@
 // Cloudflare Pages Function: GET /api/import?url=<Kuyy or Reclub activity link>
-// Returns {source, title, players: [{name, status: 'confirmed' | 'waitlisted', photo, ext}], activity, venue, host}.
+// Returns {source, title, players: [{name, status: 'confirmed' | 'waitlisted', photo, ext}], activity, venue, host, kind}.
+//   kind     = {kind: 'coaching' | 'mabar', sure} from guessKind, or null when nothing hints either way.
 //   venue, host = where it is and who organised it (for a coaching session, usually the coach); null when unknown.
 //   ext      = {source, id, username}: that platform's identity for the person, when they have an account.
 //   activity = {source, key, date, level_min, level_max}: when the activity happened and the level it was
@@ -7,7 +8,7 @@
 // Reclub pages can't be read from the browser (no CORS), so the app asks this function instead.
 // Only Kuyy and Reclub hosts are fetched, so this is not an open proxy.
 
-import {UA, json, isHost, levelFromTitle, reclubRange, activityKey, wibDate} from './_shared.js';
+import {UA, json, isHost, levelFromTitle, reclubRange, activityKey, wibDate, guessKind} from './_shared.js';
 
 export async function onRequestGet({request}) {
   let link;
@@ -27,7 +28,15 @@ export async function onRequestGet({request}) {
 // A booking for several spots lists each ticket's name in checkin_status.
 async function kuyy(link) {
   const id = (link.pathname.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i) || [])[0];
-  if (!id) throw new Error('That Kuyy link has no activity ID');
+  if (!id) {
+    // Newer share links are kuyy.id/activities/<title-words>-<short code>. Kuyy's API only takes the long ID and
+    // the page itself is behind a bot check, so all we have is the title in the link: enough to guess coaching
+    // or mabar, not the players, venue or date. partial: true says so.
+    const slug = (link.pathname.match(/\/activities\/([a-z0-9-]+?)(?:-[a-z0-9]{8,12})?\/?$/i) || [])[1];
+    if (!slug) throw new Error('That Kuyy link has no activity ID');
+    const title = slug.replace(/-+/g, ' ').trim();
+    return {source: 'Kuyy', title, players: [], activity: null, venue: null, host: null, kind: guessKind({title}), partial: true};
+  }
   const get = async path => {
     const r = await fetch('https://kuyy.app/api' + path, {headers: {'user-agent': UA, accept: 'application/json'}});
     if (r.status === 404) throw new Error('Kuyy activity not found');
@@ -63,7 +72,8 @@ async function kuyy(link) {
   const activity = start ? {source: 'kuyy', key: activityKey(start, ev.location_label || ev.location), date: wibDate(start),
     level_min: level ? level.min : null, level_max: level ? level.max : null} : null;
   const venue = ev.location_label || (ev.location && (ev.location.name || ev.location)) || null;
-  return {source: 'Kuyy', title, players, activity, venue: typeof venue === 'string' ? venue : null, host};
+  const kind = guessKind({title, notes: ev.description, tags: ev.tags});
+  return {source: 'Kuyy', title, players, activity, venue: typeof venue === 'string' ? venue : null, host, kind};
 }
 
 // ---------- Reclub ----------
@@ -103,7 +113,8 @@ async function reclub(link) {
   const hostP = (meet.participants || []).find(p => p.status === 0);
   const hostU = hostP && usersMap[hostP.referenceId] || usersMap[meet.hostId] || usersMap[meet.createdBy] || {};
   const host = hostU.name || (meet.host && meet.host.name) || null;
-  return {source: 'Reclub', title, players, activity, venue: meet.venue && meet.venue.name || null, host: host ? String(host).trim() : null};
+  const kind = guessKind({title, notes: meet.notes, reclubFormat: meet.sportFormatId, matchSetup: !!meet.matchConfig});
+  return {source: 'Reclub', title, players, activity, venue: meet.venue && meet.venue.name || null, host: host ? String(host).trim() : null, kind};
 }
 
 export function devalue(arr) {

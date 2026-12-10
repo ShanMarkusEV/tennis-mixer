@@ -245,7 +245,7 @@ textarea:focus,.linkin:focus,.pinin:focus{box-shadow:3px 3px 0 var(--lime)}
 .tagchip.gchip{padding:6px 12px;font-size:13px;font-weight:600}.tagchip.gchip b{font-weight:900;margin-right:2px}
 .resrow{display:flex;gap:10px;margin:12px 0 8px}
 .resbtn{flex:1;min-height:64px;border-radius:16px;border:2px solid var(--edge);background:var(--surface);color:var(--text);font-size:19px;font-weight:900;cursor:pointer;box-shadow:3px 3px 0 var(--hard)}
-.resbtn.W.on{background:var(--green);color:#fff}.resbtn.L.on{background:var(--warn);color:#fff}
+.resbtn.W.on{background:var(--green);color:#fff}.resbtn.L.on{background:var(--warn);color:#fff}.resbtn.D.on{background:var(--court);color:#fff}
 .scorerow{display:flex;gap:10px;margin:4px 0}
 .sstep{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center}.sstep small{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
 .sstep > div{display:flex;align-items:center;justify-content:space-between;border:2px solid var(--edge);border-radius:14px;background:var(--surface)}
@@ -261,7 +261,7 @@ textarea:focus,.linkin:focus,.pinin:focus{box-shadow:3px 3px 0 var(--lime)}
 .grow-row small.note{font-style:italic}
 button.grow-row .ic{width:16px;height:16px;color:var(--muted)}
 .res-pill{flex:none;min-width:38px;height:30px;padding:0 8px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:var(--warn)}
-.res-pill.W{background:var(--green)}.res-pill.coach{background:var(--surface-2);border:2px solid var(--edge);font-size:16px}
+.res-pill.W{background:var(--green)}.res-pill.D{background:var(--court)}.res-pill.coach{background:var(--surface-2);border:2px solid var(--edge);font-size:16px}
 .stats{display:flex;justify-content:space-around;text-align:center;padding:14px 8px}
 .stats b{display:block;font-size:30px;line-height:1}.stats small{color:var(--muted);font-size:12px;font-weight:700}
 .cue{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-weight:800;font-size:17px;line-height:1.35}.cue:last-of-type{margin-bottom:0}
@@ -284,7 +284,7 @@ button.grow-row .ic{width:16px;height:16px;color:var(--muted)}
 .pstep{display:flex;align-items:center;gap:14px}
 .pnode{flex:none;width:68px;height:68px;margin-left:calc(40px + var(--x));border-radius:50%;border:0;font-size:30px;font-weight:900;color:#fff;cursor:pointer;
   background:var(--warn);box-shadow:0 6px 0 #9a3010}
-.pnode.W{background:var(--green);box-shadow:0 6px 0 #075a2f}
+.pnode.W{background:var(--green);box-shadow:0 6px 0 #075a2f}.pnode.D{background:var(--court);box-shadow:0 6px 0 #12307f}
 .pnode.now{background:var(--lime);color:#0a1633;box-shadow:0 6px 0 #7f9a1f;animation:pulse 1.6s ease-in-out infinite}
 .pnode.now .ic{width:30px;height:30px}
 .pnode:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
@@ -292,7 +292,7 @@ button.grow-row .ic{width:16px;height:16px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.pnode.now{animation:none}}
 .pcard{flex:1;min-width:0;text-align:left;background:var(--surface);border:2px solid var(--edge);border-left:6px solid var(--warn);border-radius:16px;padding:10px 12px;
   color:var(--text);font:inherit;cursor:pointer;box-shadow:3px 3px 0 var(--hard)}
-.pcard.W{border-left-color:var(--green)}.pcard.now{border-left-color:var(--lime);border-style:dashed;border-left-style:solid}
+.pcard.W{border-left-color:var(--green)}.pcard.D{border-left-color:var(--court)}.pcard.now{border-left-color:var(--lime);border-style:dashed;border-left-style:solid}
 .pcard .ptop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pcard .ptop b{font-size:16px;font-weight:900}
 .pcard small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}.pcard small.note{font-style:italic}
 .coachform label{display:block;margin-top:12px}.coachform label:first-child,.coachform .coachrow label{margin-top:0}.coachform .label{display:block;margin-bottom:6px}
@@ -312,6 +312,8 @@ button.grow-row .ic{width:16px;height:16px;color:var(--muted)}
 .prog i{display:block;height:100%;background:var(--lime);border-radius:999px;transition:width .3s}
 .gnav{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .resrow.big{flex-direction:column;margin-top:18px}.resrow.big .resbtn{min-height:96px;font-size:26px}.resrow.big .resbtn span{font-size:30px}
+.resrow.big .resbtn.D{min-height:64px;font-size:20px}.resrow.big .resbtn.D span{font-size:22px}
+.wlbig div{flex:1;min-width:0}
 .cele{text-align:center;margin:auto 0;padding:10px 0}
 .cele-emoji{font-size:84px;line-height:1;animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -321,6 +323,67 @@ button.grow-row .ic{width:16px;height:16px;color:var(--muted)}
 .delta{flex:none;text-align:center;font-weight:900;font-size:22px;padding:6px 12px;border-radius:12px;background:var(--surface-2)}
 .delta small{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .delta.up{color:var(--green)}.delta.down{color:var(--warn)}@media (prefers-color-scheme: dark){.delta.up{color:var(--lime)}}
+/* Beranda: greeting card with this week's days on court scored 15, 30, 40, Game */
+.hhero{position:relative;overflow:hidden;border:2px solid var(--edge);border-radius:22px;padding:18px 18px 16px;margin-bottom:14px;color:#fff;
+  background:linear-gradient(135deg,#2459d8,#12307f);box-shadow:3px 3px 0 var(--hard)}
+.hhero .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hhero .bob{position:absolute;right:14px;top:12px;width:58px;height:58px;animation:bob 2.6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-14deg)}to{transform:translateY(-7px) rotate(14deg)}}
+.hhero h2{margin:0 70px 6px 0;font-size:26px;font-weight:900;line-height:1.1;letter-spacing:-.01em}
+.hhero > p{margin:0 70px 16px 0;font-size:14.5px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.85)}
+.wk{position:relative;background:rgba(0,10,46,.2);border:1.5px solid rgba(255,255,255,.15);border-radius:16px;padding:12px 14px}
+.wk .row1{display:flex;align-items:center;gap:10px}
+.wk .row1 b{font-size:40px;font-weight:900;line-height:1}.wk .row1 b.on{color:var(--lime)}
+.wk .row1 span{flex:1;font-size:12.5px;font-weight:700;line-height:1.25;color:rgba(255,255,255,.85)}
+.wk .pts{display:flex;gap:6px;margin-top:10px}
+.wk i{flex:1;height:34px;padding:0 6px;border-radius:17px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13.5px;white-space:nowrap;
+  background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.2);color:rgba(255,255,255,.6)}
+.wk i:last-child{flex:1.5}
+.wk i.on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink);animation:pop .5s both}
+.wk p{margin:10px 0 0;font-size:13px;font-weight:700;line-height:1.3}
+/* two shortcut tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;cursor:pointer;padding:14px;border-radius:18px;
+  background:var(--surface);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--hard);font:inherit;color:var(--text)}
+.tile:active{transform:translate(3px,3px);box-shadow:none}
+.tile .top{display:flex;width:100%;align-items:center;margin-bottom:8px}.tile .top .ic{margin-left:auto;color:var(--muted);width:18px;height:18px}
+.tile .badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.tile b{font-size:15.5px;font-weight:800}.tile small{color:var(--muted);font-size:12.5px;line-height:1.35}
+/* ball can: one ball per week with a check-in, 4 fill a can for the shelf */
+.cancard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--text)}
+.cancard:active{transform:translate(3px,3px);box-shadow:none}
+.cancard .grow{flex:1;min-width:0}.cancard .label{display:flex;align-items:center;margin:0 0 4px}.cancard .label .ic{margin-left:auto;width:18px;height:18px}
+.cancard .n{font-size:34px;font-weight:900;line-height:1.05}.cancard .n small{font-size:15px;color:var(--muted);font-weight:800}
+.cancard p{margin:6px 0 10px;font-size:13.5px;font-weight:600;line-height:1.4}
+.cchips{display:flex;flex-wrap:wrap;gap:6px 8px}
+.cchips span{padding:5px 10px;border-radius:20px;background:var(--surface-2);font-size:12.5px;font-weight:800}.cchips span.lime{background:var(--lime);color:var(--lime-ink)}
+svg.can{flex:none;overflow:visible}
+svg.can .cb{transform-box:fill-box;transform-origin:center;animation:cwob 3.2s ease-in-out infinite alternate}
+@keyframes cwob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+svg.can .ghost{animation:pulse 2s ease-in-out infinite}
+svg.can .drop{animation:cdrop .95s .25s both}
+@keyframes cdrop{0%{transform:translateY(-190px)}55%{transform:translateY(0)}72%{transform:translateY(-14px)}86%{transform:translateY(0)}94%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+svg.can.still .cb{animation:none}
+.shelf{margin-bottom:18px}.shelf .cans{display:flex;align-items:flex-end;gap:16px;min-height:118px;padding:0 10px}
+.shelf .plank{height:10px;border-radius:4px;background:#b98a4a}.shelf .under{height:4px;margin:0 6px;background:#7c5a2c}
+.rules p{display:flex;gap:10px;margin:0 0 12px;line-height:1.45;font-size:14.5px}.rules p:last-child{margin:0}.rules p span{flex:none;width:26px;font-size:18px}
+.linkres{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2)}
+.linkres > b{display:block;font-size:15px;line-height:1.3}.linkres > small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.linkres p{margin:10px 0 10px;font-size:14px}
+.sheet.plop{align-items:center}.plop .sheetin{max-width:360px;text-align:center;padding:26px 22px 18px}
+.plop h3{font-style:normal;text-transform:none;font-size:26px;margin:18px 0 8px}.plop p{color:var(--muted);line-height:1.45;margin:0 0 16px}
+/* level: bar to the next level, and good news about the week */
+.lvbar{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin:12px 0 6px}.lvbar i{display:block;height:100%;border-radius:6px;background:var(--green)}
+@media (prefers-color-scheme: dark){.lvbar i{background:var(--lime)}}
+.lvup{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:800;line-height:1.3;
+  color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}.lvup span{font-size:20px}
+/* win rate ring */
+.ring{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px;
+  background:radial-gradient(closest-side,var(--surface) 76%,transparent 78%),conic-gradient(var(--green) calc(var(--p) * 1%),var(--surface-2) 0)}
+.stats.withring{align-items:center}
+.weakchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:12.5px;color:var(--muted);font-weight:600}
+.weakchips span{padding:5px 10px;border-radius:20px;font-weight:800;color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+@media (prefers-reduced-motion: reduce){.hhero .bob,svg.can .cb,svg.can .ghost,svg.can .drop,.wk i.on{animation:none!important}}
 .lvchange{display:flex;align-items:center;justify-content:space-between;gap:12px}.lvchange b{font-size:28px;font-weight:900}
 .sharecard img{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:14px;border:2px solid var(--edge);background:#0a1633}
 .hint.warn .ic{color:var(--warn)}
@@ -579,7 +642,7 @@ details.past .match{box-shadow:none}
 
 <script>
 // Bump with every release (also reported with usage counts, so we can see which versions are in use).
-const APP_VERSION = '0.12.7';
+const APP_VERSION = '0.15.0';
 const KEY = 'tennis-mixer-v1';
 // Where this visit came in (read before routing rewrites the address), for the "where do players come from" count.
 const ENTRY = {path: location.pathname, ref: document.referrer};
@@ -1008,6 +1071,7 @@ async function importLink() {
     const r = await fetch('/api/import?url=' + encodeURIComponent(url));
     const d = await r.json().catch(() => ({error: 'Import is unavailable right now'}));
     if (!r.ok) throw new Error(d.error);
+    if (d.partial) throw new Error('This Kuyy link has only the title, not the players. Open the activity in the Kuyy app and copy its link from there');
     // Same name twice (two different people) gets a number so neither is merged away.
     const seen = {}, names = [];
     d.players.filter(p => p.status === 'confirmed' || (withWaitlist && p.status === 'waitlisted')).forEach(p => {
@@ -1269,11 +1333,13 @@ const COACH = {
     drill: 'Sebelum main: 5 menit pemanasan (lari kecil, side step, ayunan pelan). Tidur cukup sebelum sesi berikutnya.', slug: null},
 };
 const WIN_TOAST = ['Mantap! 🔥', 'Game kamu! 💪', 'Keren, lanjut! 🎾', 'Gas terus! 🚀'];
+const DRAW_TOAST = ['Imbang! 🤝', 'Sama kuat! ⚖️', 'Seri, lanjut game berikutnya! 🎾'];
 const LOSS_TOAST = ['Gapapa, game berikutnya! 💪', 'Tarik napas, reset. 🙌', 'Belajar dari yang ini, lanjut! 🎾'];
 // The summary headline, by how the session went.
 // Same session, same headline: the choice comes from the session id, so the page and the shared picture match.
-function praise(w, l, id) {
+function praise(w, l, id, d = 0) {
   const pick = a => a[id ? parseInt(id.slice(0, 4), 16) % a.length : Math.floor(Math.random() * a.length)];
+  if (!w && !l && d) return {h: 'Sama kuat! 🤝', p: `${d} game, semuanya seri. Tipis banget, satu poin lagi bisa jadi menang.`};
   if (!w && !l) return {h: 'Sesi tercatat', p: 'Belum ada game di sesi ini. Lain kali tap + Catat game tiap habis main.'};
   if (!l) return {h: pick(['Sempurna! 🏆', 'Nggak terkalahkan hari ini! 🔥']), p: `${`${w} game`}, semua kamu menangkan. Ingat rasanya, dan lihat apa yang bikin kamu jalan.`};
   if (!w) return {h: pick(['Tetap semangat! 🙌', 'Good game, jangan menyerah! 💪']), p: 'Semua orang pernah di hari kayak gini. Kamu tetap main dan mencatat, dan ini bahan buat naik level.'};
@@ -1353,9 +1419,10 @@ async function syncPlays() {
     }
     const dirty = diary.filter(p => p.dirty);
     if (dirty.length) {
-      const row = ({id, started_at, ended_at, place, games, lesson, format, good, bad, racket_id}) => ({id, started_at, ended_at: ended_at || null,
+      const row = ({id, started_at, ended_at, place, games, lesson, format, good, bad, racket_id, racket_ids}) => ({id, started_at, ended_at: ended_at || null,
         place: place || null, games, lesson: lesson || null, format: format === 'double' ? 'double' : 'single',
-        good: good && good.length ? good : null, bad: bad && bad.length ? bad : null, racket_id: racket_id || null});
+        good: good && good.length ? good : null, bad: bad && bad.length ? bad : null,
+        racket_id: (racket_ids && racket_ids[0]) || racket_id || null, racket_ids: racket_ids && racket_ids.length ? racket_ids : racket_id ? [racket_id] : null});
       const rows = dirty.map(row), sent = rows.map(r => JSON.stringify(r));
       const {error} = await sb.from('plays').upsert(rows);
       if (error) report('plays', error.message);
@@ -1369,9 +1436,10 @@ async function syncPlays() {
     }
     const dirtyCoachings = coachings.filter(l => l.dirty);
     if (dirtyCoachings.length) {
-      const row = ({id, held_on, coach, place, topics, cues, homework, target, feel, note, pr_tries}) => ({id, held_on,
+      const row = ({id, held_on, coach, place, topics, cues, homework, target, feel, note, pr_tries, racket_ids}) => ({id, held_on,
         coach: coach || null, place: place || null, topics: topics && topics.length ? topics : null, cues: cues && cues.length ? cues : null,
-        homework: homework || null, target: target || null, feel: feel || null, note: note || null, pr_tries: pr_tries || 0});
+        homework: homework || null, target: target || null, feel: feel || null, note: note || null, pr_tries: pr_tries || 0,
+        racket_ids: racket_ids && racket_ids.length ? racket_ids : null});
       const rows = dirtyCoachings.map(row), sent = rows.map(r => JSON.stringify(r));
       const {error} = await sb.from('coach_sessions').upsert(rows);
       if (error) report('coach_sessions', error.message);
@@ -1399,8 +1467,8 @@ async function loadPlays() {
   if (!sb || !user || loadPlays.busy) return;
   loadPlays.busy = true;
   const [{data, error}, lr, rr] = await Promise.all([
-    sb.from('plays').select('id, started_at, ended_at, place, games, lesson, format, good, bad, racket_id').order('started_at', {ascending: false}).limit(60),
-    sb.from('coach_sessions').select('id, held_on, coach, place, topics, cues, homework, target, feel, note, pr_tries, created_at').order('held_on', {ascending: false}).limit(60),
+    sb.from('plays').select('id, started_at, ended_at, place, games, lesson, format, good, bad, racket_id, racket_ids').order('started_at', {ascending: false}).limit(60),
+    sb.from('coach_sessions').select('id, held_on, coach, place, topics, cues, homework, target, feel, note, pr_tries, racket_ids, created_at').order('held_on', {ascending: false}).limit(60),
     sb.from('rackets').select('id, model_id, name, nickname, ' + STR_KEYS.join(', ') + ', tension_unit, restrings, created_at')
       .order('created_at', {ascending: false}).limit(100)]);
   loadPlays.busy = false;
@@ -1427,7 +1495,12 @@ async function loadPlayRatings() {
   if (error) return;
   playRatings = Object.fromEntries((data || []).map(r => [r.play_id, r]));
   if (page && ['beranda', 'ringkasan'].includes(page.kind)) render();
+  // Extra: my level change over 7 days and how many players of the week before it beats (counts only).
+  const w = await sb.rpc('my_level_week').then(r => r.data, () => null);
+  levelWeek = w && w.gain != null ? {gain: +w.gain, beat: w.beat | 0, others: w.others | 0} : null;
+  if (levelWeek && page && page.kind === 'beranda') render();
 }
+let levelWeek = null;   // {gain, beat, others}
 const refreshRating = () => { me = null; loadMe(); loadPlayRatings(); };
 const fmtDelta = d => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d).toFixed(1)}`;
 function levelCard() {
@@ -1441,11 +1514,18 @@ function levelCard() {
   return `<div class="card lvcard"><p class="label" style="margin-bottom:6px">Level 10nis kamu</p>
     <div class="lvrow"><b class="num">${sc.toFixed(1)}</b><span><strong>${esc(band)}</strong>
       <small>${rt.matches} game · diary & mabar</small></span>
-      ${d != null && Math.abs(d) >= .05 ? `<span class="delta ${d > 0 ? 'up' : 'down'}">${fmtDelta(d)}<small>sesi terakhir</small></span>` : ''}</div></div>`;
+      ${d != null && Math.abs(d) >= .05 ? `<span class="delta ${d > 0 ? 'up' : 'down'}">${fmtDelta(d)}<small>sesi terakhir</small></span>` : ''}</div>
+    ${(next => next <= 10 ? `<div class="lvbar"><i style="width:${Math.round((sc - Math.floor(sc)) * 100)}%"></i></div>
+      <small>${(next - sc).toFixed(1)} lagi ke level ${next}</small>` : '')(Math.floor(sc) + 1)}
+    ${(w => w && w.gain >= .05 && w.beat >= 1 ? `<div class="lvup"><span>🚀</span>Naik ${w.gain.toFixed(1)} dalam 7 hari. Kamu berkembang lebih cepat dari ${w.beat * 2 > w.others ? 'kebanyakan ' : ''}pemain lain!</div>` : '')(levelWeek)}</div>`;
 }
 
 // ---------- diary helpers ----------
-const wl = games => ({w: games.filter(g => g.res === 'W').length, l: games.filter(g => g.res === 'L').length});
+const wl = games => ({w: games.filter(g => g.res === 'W').length, l: games.filter(g => g.res === 'L').length, d: games.filter(g => g.res === 'D').length});
+// A game's result: won, lost or (since 0.15) a draw.
+const RES = {W: {txt: 'Menang', mark: '✓', icon: '✅'}, L: {txt: 'Kalah', mark: '✕', icon: '❌'}, D: {txt: 'Seri', mark: '=', icon: '🤝'}};
+const resOf = g => RES[g.res] || RES.L;
+const wlText = r => `${r.w} menang${r.d ? `, ${r.d} seri` : ''}, ${r.l} kalah`;
 const idDay = iso => new Date(iso).toLocaleDateString('id-ID', {weekday: 'short', day: 'numeric', month: 'short'});
 const idTime = iso => new Date(iso).toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
 // A lesson's date (YYYY-MM-DD) at midday, so it shows the same day in any time zone.
@@ -1473,7 +1553,7 @@ function focusTag() {
   return top ? top.t : onboard && onboard.weak && onboard.weak[0] || null;
 }
 const scoreText = g => g.me != null && g.opp != null ? `${g.me}-${g.opp}` : '';
-const resIcon = g => g.res === 'W' ? '✅' : '❌';
+const resIcon = g => resOf(g).icon;
 function coachCard(t, n) {
   const c = COACH[t];
   return `<div class="card coach"><p class="label" style="margin-bottom:6px">${esc(TAGS[t].bad)}${n ? ` · ${n}×` : ''}</p>
@@ -1483,7 +1563,200 @@ function coachCard(t, n) {
     ${c.slug ? `<button class="btn sm soft" style="margin-top:12px" onclick="goPage('latihan', '${c.slug}')">${ic('ball')}Pelajari tekniknya</button>` : ''}</div>`;
 }
 
+// ---------- "Kaleng bola": the weekly habit (same rules as the Android app's can_logic.dart) ----------
+// A week runs Monday to Sunday. It is checked in when it has a finished diary session or a coaching note.
+// Each checked-in week puts one ball in the can; 4 balls fill it and the can goes on the shelf for good.
+// A missed week tips the open can over (its balls are lost, the shelf stays), unless there is a lid: a full
+// can comes with one lid (one held at most), and the lid is used up to cover one missed week.
+const BALLS_PER_CAN = 4;
+// Weeks counted from Monday 1 Jan 2024, on this phone's calendar.
+const weekOfYMD = (y, m, d) => Math.floor((Date.UTC(y, m, d) - Date.UTC(2024, 0, 1)) / 6048e5);
+const weekOf = dt => weekOfYMD(dt.getFullYear(), dt.getMonth(), dt.getDate());
+const weekOfISODate = s => (m => m ? weekOfYMD(+m[1], m[2] - 1, +m[3]) : null)(/^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''));
+function checkinWeeks({withoutPlay, withoutCoaching} = {}) {
+  const w = new Set();
+  diary.forEach(p => { if (p.ended_at && p.id !== withoutPlay) w.add(weekOf(new Date(p.started_at))); });
+  coachings.forEach(l => { const k = l.id === withoutCoaching ? null : weekOfISODate(l.held_on); if (k != null) w.add(k); });
+  return w;
+}
+function canStep(s, checked) {
+  if (checked) {
+    const full = s.balls + 1 === BALLS_PER_CAN;
+    return {balls: full ? 0 : s.balls + 1, cans: s.cans + (full ? 1 : 0), lids: full ? 1 : s.lids, last: 'ball', justFilled: full};
+  }
+  if (s.lids > 0) return {balls: s.balls, cans: s.cans, lids: 0, last: 'lid'};
+  return {balls: 0, cans: s.cans, lids: 0, last: s.balls > 0 ? 'spilled' : 'none'};
+}
+const CAN0 = {balls: 0, cans: 0, lids: 0, last: 'none'};
+const canTotal = s => s.cans * BALLS_PER_CAN + s.balls;
+// The can at the end of week `through`, from the weeks alone, or going on from a saved state as of `savedThrough`.
+function canThrough(weeks, through, saved, savedThrough) {
+  let s = saved || CAN0;
+  const first = saved && savedThrough != null ? savedThrough + 1 : weeks.size ? Math.min(...weeks) : through + 1;
+  for (let w = first; w <= through; w++) s = canStep(s, weeks.has(w));
+  return s;
+}
+// The can now. The phone keeps only the newest 60 sessions, so it also remembers the can as of last week's end
+// (per account): the better of the two counts wins. `without…` leaves one entry out ("the can before this").
+function canState(opt = {}) {
+  const weeks = checkinWeeks(opt), current = weekOf(new Date()), key = '10nis-cans-' + (user ? user.id : 'phone');
+  let saved = null, through = null;
+  try {
+    const j = JSON.parse(localStorage.getItem(key));
+    if (j && Number.isInteger(j.through)) {
+      saved = {balls: Math.min(BALLS_PER_CAN - 1, Math.max(0, j.balls | 0)), cans: Math.max(0, j.cans | 0), lids: Math.min(1, Math.max(0, j.lids | 0)), last: 'none'};
+      through = j.through;
+    }
+  } catch (e) {}
+  let base = canThrough(weeks, current - 1);
+  if (saved && through < current) {
+    const b = canThrough(weeks, current - 1, saved, through);
+    if (canTotal(b) > canTotal(base)) base = b;
+  }
+  if (!opt.withoutPlay && !opt.withoutCoaching) {
+    const v = JSON.stringify({balls: base.balls, cans: base.cans, lids: base.lids, through: current - 1});
+    try { if (localStorage.getItem(key) !== v) localStorage.setItem(key, v); } catch (e) {}
+  }
+  if (!weeks.has(current)) return {...base, thisWeek: false, justFilled: false};
+  const n = canStep(base, true);
+  return {balls: n.balls, cans: n.cans, lids: n.lids, thisWeek: true, last: base.last, justFilled: n.justFilled};
+}
+// One can as a picture: `balls` 0–4 with little faces, the dashed place for this week's ball (`ghost`), the
+// lid when there is one, and (`drop`) the top ball falling in once.
+function canSVG(balls, {lid = false, ghost = false, w = 40, drop = false, still = false} = {}) {
+  // Balls a little smaller than the tube, with room to the walls, between balls and above the base.
+  const W = 40, capH = 8, baseH = 5.2, r = 12.5, pitch = 28, H = 131, bottom = H - 1 - baseH;
+  const ball = (cy, i, top) => {
+    const k = r / 25;
+    const g = `<g class="cb" style="animation-delay:-${(i * .27 * 3.2).toFixed(2)}s">
+      <circle cx="20" cy="${cy}" r="${r}" fill="var(--lime)"/>
+      <path d="M${20 - 21 * k} ${cy - 21.5 * k}c${13 * k} ${11 * k} ${13 * k} ${32 * k} 0 ${43 * k}M${20 + 21 * k} ${cy - 21.5 * k}c${-13 * k} ${11 * k} ${-13 * k} ${32 * k} 0 ${43 * k}" fill="none" stroke="#fff" stroke-width="${3.4 * k}"/>
+      <circle cx="${20 - r * .26}" cy="${cy - r * .08}" r="${r * .1}" fill="#0a1633"/><circle cx="${20 + r * .26}" cy="${cy - r * .08}" r="${r * .1}" fill="#0a1633"/>
+      <path d="M${20 - r * .22} ${cy + r * .22}q${r * .22} ${r * .22} ${r * .44} 0" fill="none" stroke="#0a1633" stroke-width="${Math.max(1.2, r * .1)}" stroke-linecap="round"/></g>`;
+    return top && drop ? `<g class="drop">${g}</g>` : g;
+  };
+  let inside = '';
+  for (let i = 0; i < BALLS_PER_CAN; i++) {
+    const cy = +(bottom - 3.5 - r - i * pitch).toFixed(1);
+    if (i < balls) inside += ball(cy, i, i === balls - 1);
+    else if (ghost && i === balls) inside += `<circle class="ghost" cx="20" cy="${cy}" r="${r - 1}" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="3 4.5" stroke-linecap="round" opacity=".6"/>`;
+  }
+  const tube = `x="1" y="${capH * .6}" width="38" height="${H - capH * .6 - 1}" rx="8"`;
+  const id = 'cc' + (canSVG.n = (canSVG.n || 0) + 1);
+  return `<svg class="can${still ? ' still' : ''}" width="${w}" height="${(w * H / W).toFixed(0)}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <clipPath id="${id}"><rect ${tube}/></clipPath>
+    <rect ${tube} fill="var(--surface-2)" stroke="var(--edge)" stroke-width="2"/>${inside}
+    <rect x="6.4" y="${capH * .6 + 8.8}" width="3.6" height="${(H * .42).toFixed(0)}" rx="2" fill="#fff" opacity=".16"/>
+    <rect x="0" y="${bottom}" width="40" height="${baseH}" fill="var(--edge)" clip-path="url(#${id})"/>
+    ${lid ? `<rect x="-1" y="0" width="42" height="${capH}" rx="3.6" fill="var(--lime)" stroke="#0a1633" stroke-width="1.6"/>
+      <path d="M8 4.4H32" stroke="#0a1633" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>` : ''}</svg>`;
+}
+function canCard() {
+  const s = canState(), shown = s.justFilled ? BALLS_PER_CAN : s.balls;
+  const status = s.justFilled ? 'Kaleng penuh! Naik ke rak 🎉'
+    : s.thisWeek ? 'Bola minggu ini udah masuk ✨ Sampai minggu depan!'
+    : s.last === 'spilled' ? 'Yah, kalengnya tumpah minggu lalu 😅 Main atau catat coaching buat mulai isi lagi.'
+    : s.last === 'lid' ? 'Minggu lalu absen, tapi tutup kaleng jagain bolamu 😌 Minggu ini main, ya!'
+    : `Main atau catat coaching minggu ini buat dapat bola ke-${s.balls + 1}.`;
+  return `<button class="card cancard" onclick="goPage('rak')">${canSVG(shown, {lid: s.lids > 0, ghost: !s.thisWeek})}
+    <span class="grow"><span class="label">Kaleng bola${ic('arrow')}</span>
+      <span class="n num">${shown}<small> / ${BALLS_PER_CAN} bola</small></span>
+      <p>${status}</p>
+      <span class="cchips"><span>🗄️ Rak: ${s.cans} kaleng</span>${s.lids > 0 ? '<span class="lime">🧢 Tutup kaleng siap</span>' : ''}</span></span></button>`;
+}
+// ---------- the shelf (/rak) ----------
+function viewRak() {
+  document.title = 'Rak bola · 10nis';
+  const s = canState(), rows = [];
+  for (let i = 0; i < s.cans; i += 5) rows.push(Math.min(5, s.cans - i));
+  const plank = n => `<div class="shelf"><div class="cans">${Array.from({length: n}, () => canSVG(BALLS_PER_CAN, {lid: true, w: 30, still: true})).join('')}</div>
+    <div class="plank"></div><div class="under"></div></div>`;
+  return `<p class="kicker">Kaleng bola</p>
+  <h1 class="title">${s.cans} kaleng di rak</h1>
+  <p class="sub" style="font-size:15px">${s.cans ? `${s.cans * BALLS_PER_CAN} minggu main yang udah kamu kumpulin. Keren! 💪` : 'Rak masih kosong. Isi 4 bola buat kaleng pertamamu!'}</p>
+  ${s.cans ? rows.map(plank).join('') : plank(0)}
+  <div class="sec-head"><p class="label">Lagi diisi</p></div>
+  <div class="card" style="display:flex;align-items:center;gap:16px">${canSVG(s.balls, {lid: s.lids > 0, ghost: !s.thisWeek})}
+    <div><b class="num" style="font-size:22px">${s.balls} / ${BALLS_PER_CAN} bola</b>
+      <p class="muted" style="margin:4px 0 6px;font-size:14px">${s.thisWeek ? 'Bola minggu ini udah masuk ✨' : 'Minggu ini belum ada bola. Main atau catat coaching, ya!'}</p>
+      <p class="muted" style="margin:0;font-size:13px">${s.lids > 0 ? '🧢 Tutup kaleng siap: aman kalau absen seminggu.' : 'Belum punya tutup kaleng. Dapat 1 tiap kaleng penuh.'}</p></div></div>
+  <div class="sec-head"><p class="label">Cara mainnya</p></div>
+  <div class="card rules">
+    <p><span>🎾</span>Main atau catat coaching minimal sekali seminggu (Senin–Minggu): dapat 1 bola.</p>
+    <p><span>🥫</span>4 bola = 1 kaleng penuh. Kaleng penuh naik ke rak dan nggak bisa hilang.</p>
+    <p><span>😅</span>Absen seminggu? Kaleng yang lagi diisi tumpah, mulai dari bola pertama lagi.</p>
+    <p><span>🧢</span>Tiap kaleng penuh dapat 1 tutup kaleng. Tutup jagain bolamu kalau kamu absen seminggu (cuma bisa simpan 1).</p></div>
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm soft" onclick="goPage('beranda')">Ke Beranda</button></div>
+  ${LEGAL}`;
+}
+const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// "Plop!": once, when a session or a coaching note puts this week's ball in the can.
+function celebrateIfEarned(before, after) {
+  if (before.thisWeek || !after.thisWeek) return;
+  const full = after.justFilled, n = full ? BALLS_PER_CAN : after.balls;
+  if (!calm()) setTimeout(() => buzz(25), 620);   // a small tap when the ball lands
+  const box = document.createElement('div');
+  box.className = 'sheet plop';
+  box.innerHTML = `<div class="card sheetin" role="dialog" aria-label="Kaleng bola">${canSVG(n, {w: 62, drop: true})}
+    <h3>${full ? 'Kaleng penuh! 🎉' : 'Plop! 🎾'}</h3>
+    <p>${full ? `Kaleng ke-${after.cans} naik ke rak. Kamu juga dapat 1 tutup kaleng buat jaga-jaga kalau minggu depan absen.`
+      : `Bola minggu ini masuk kaleng. ${n} dari ${BALLS_PER_CAN}, ${BALLS_PER_CAN - n} lagi buat kaleng penuh!`}</p>
+    <button class="btn primary big">Asyik!</button></div>`;
+  box.addEventListener('click', e => { if (e.target === box || e.target.closest('button')) box.remove(); });
+  document.body.appendChild(box);
+}
+// A soft push for guests to save the diary to Google. Closing it hides it everywhere for two weeks.
+function saveNudge(min, orWhen = false) {
+  const n = diary.filter(p => p.ended_at).length;
+  if (!isAnon() || snoozed('10nis-save-nudge') || !(n >= min || orWhen)) return '';
+  return `<div class="card" style="padding:12px 14px">
+    <div class="row" style="align-items:center;gap:8px"><span style="font-size:18px">☁️</span>
+      <b style="flex:1;font-size:15px">${n ? `${n} sesi kamu cuma ada di HP ini` : 'Diary kamu cuma ada di HP ini'}</b>
+      <button class="btn text" style="padding:4px" aria-label="Nanti saja" onclick="snooze('10nis-save-nudge', 14); render()">${ic('x')}</button></div>
+    <p class="muted" style="margin:4px 0 10px;font-size:13px">Simpan ke akun Google supaya nggak hilang kalau ganti HP atau browser-nya dibersihkan. Gratis, sekali tap.</p>
+    <button class="btn sm soft" onclick="goTab('account')">${GOOGLE}Simpan ke Google</button></div>`;
+}
+// The greeting on a court-blue card: time of day, a line that reacts to how the week is going, and the days
+// on court this week scored like a tennis game: 15, 30, 40, Game.
+const dayKey = dt => `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}`;
+function heroCard(op) {
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const monday = new Date(today); monday.setDate(today.getDate() - (today.getDay() + 6) % 7);
+  const days = new Set([...diary.map(p => dayKey(new Date(p.started_at))),
+    ...coachings.map(l => (m => m ? `${+m[1]}-${m[2] - 1}-${+m[3]}` : '')(/^(\d{4})-(\d{2})-(\d{2})/.exec(l.held_on || '')))]);
+  const daysFrom = start => { let k = 0; for (let i = 0; i < 7; i++) { const d = new Date(start); d.setDate(start.getDate() + i); if (days.has(dayKey(d))) k++; } return k; };
+  const lastMon = new Date(monday); lastMon.setDate(monday.getDate() - 7);
+  const k = daysFrom(monday), lw = daysFrom(lastMon);
+  const played = diary.map(p => new Date(p.started_at)).sort((a, b) => b - a)[0];
+  const ago = played ? Math.round((today - new Date(played.getFullYear(), played.getMonth(), played.getDate())) / 864e5) : null;
+  const h = now.getHours(), [hi, emoji] = h < 11 ? ['Pagi', '☀️'] : h < 15 ? ['Siang', '🌤️'] : h < 19 ? ['Sore', '🌇'] : ['Malam', '🌙'];
+  const name = userFirstName();
+  const mood = op ? 'Kamu lagi main. Catat tiap game, ya.'
+    : ago === 0 ? 'Udah main hari ini. Mantap! 🙌'
+    : ago != null && ago <= 60 ? `Terakhir main ${ago} hari lalu. Kangen lapangan? 🎾`
+    : 'Mau main hari ini? Catat biar tahu apa yang perlu dilatih.';
+  const line = k === 0 ? 'Love–all. Hari pertama minggu ini langsung 15 🎾'
+    : k >= 4 ? `Game! ${k} hari minggu ini. Juara 🏆`
+    : lw > 0 && k > lw ? `Lebih banyak dari minggu lalu (${lw} hari) 🎉`
+    : lw > 0 && k === lw ? 'Sama dengan minggu lalu. Satu hari lagi buat lewat!'
+    : lw > k ? `${lw - k} hari lagi buat samain minggu lalu`
+    : 'Minggu ini sudah check-in ✅ Tiap hari main nambah poin.';
+  const pill = (label, lit, i) => `<i class="${lit ? 'on' : ''}" style="animation-delay:${i * .18}s">${label}</i>`;
+  return `<div class="hhero">
+    <svg class="lines" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2" transform="rotate(-12 320 110)">
+      <rect x="210" y="-60" width="280" height="340"/><path d="M210 110H490M294 -60V280"/></g></svg>
+    <svg class="bob" viewBox="0 0 50 50" aria-hidden="true"><clipPath id="hb"><circle cx="25" cy="25" r="25"/></clipPath><circle cx="25" cy="25" r="25" fill="var(--lime)"/>
+      <path clip-path="url(#hb)" d="M5.5 3.5c15 11 15 32 0 43M44.5 3.5c-15 11-15 32 0 43" fill="none" stroke="#fff" stroke-width="4"/></svg>
+    <h2>${hi}${name ? `, ${esc(name)}` : ''}! ${emoji}</h2>
+    <p>${mood}</p>
+    <div class="wk"><div class="row1"><b class="num ${k ? 'on' : ''}">${k}</b><span>hari di lapangan<br>minggu ini</span></div>
+      <div class="pts">${['15', '30', '40'].map((l, i) => pill(l, k > i, i)).join('')}${pill(k > 4 ? `GAME ×${k - 3}` : 'GAME', k >= 4, 3)}</div>
+      <p>${line}</p></div></div>`;
+}
+
 // ---------- Beranda (/) ----------
+let berandaAll = false;   // history: the 5 newest, or all
 function viewBeranda() {
   document.title = '10nis · Diary tenis kamu';
   const op = openPlay(), done = diary.filter(p => p.ended_at);
@@ -1507,18 +1780,23 @@ function viewBeranda() {
   const steps = [['Cek level', !!(onboard && onboard.level), 'startOnboard(1)'], ['Catat game pertama', diary.some(p => p.games.length), "goPage('catat')"],
     ['Selesai main & lihat ringkasan', done.length > 0, "goPage('catat')"]];
   const g30 = recentGames(30), r30 = wl(g30), weak = topTags(recentTagItems(30), 'bad', 2), ft = focusTag();
+  const history = [...done.map(p => ({at: p.started_at, p})), ...coachings.map(l => ({at: l.held_on + 'T12:00:00', l}))]
+    .sort((a, b) => new Date(b.at) - new Date(a.at));
   return `${inAppBanner()}
-  <h1 class="title">Halo${userFirstName() ? `, ${esc(userFirstName())}` : ''}!</h1>
-  <p class="sub">${op ? 'Kamu lagi main. Catat tiap game, ya.' : 'Mau main hari ini? Catat biar tahu apa yang perlu dilatih.'}</p>
+  ${heroCard(op)}
+  ${canCard()}
+  ${saveNudge(3, canState().cans > 0)}
   ${stale ? `<div class="card"><p style="margin:0 0 4px"><b>Sesi ${esc(idDay(op.started_at))} masih terbuka</b></p>
     <p class="muted" style="margin:0 0 12px;font-size:13.5px">${`${op.games.length} game`} tercatat. Sudah selesai main?</p>
     <div class="row" style="flex-wrap:wrap"><button class="btn sm primary" onclick="endPlay()">Selesaikan</button>
       <button class="btn sm soft" onclick="goPage('catat')">Lanjut main</button></div></div>`
-    : op ? `<button class="pinbar" onclick="goPage('catat')">${ic('ball')}<span class="grow"><b>Lagi main · ${(r => `${r.w} menang, ${r.l} kalah`)(wl(op.games))}</b>
-      <small>Mulai ${esc(idTime(op.started_at))}${op.place ? ` · ${esc(op.place)}` : ''} · tap untuk catat game</small></span>${ic('arrow')}</button>`
-    : `<button class="btn primary big" onclick="goPage('catat')">${ic('plus')}Mulai main</button>`}
-  <button class="pinbar ghost" style="margin-top:10px" onclick="goPage('coaching')"><span class="res-pill coach">🧑‍🏫</span>
-    <span class="grow"><b>Habis coaching?</b><small>Catat yang diajarkan, kata kunci, dan PR-nya</small></span>${ic('arrow')}</button>
+    : op ? `<button class="pinbar" onclick="goPage('catat')">${ic('ball')}<span class="grow"><b>Lagi main · ${wlText(wl(op.games))}</b>
+      <small>Mulai ${esc(idTime(op.started_at))}${op.place ? ` · ${esc(op.place)}` : ''} · tap untuk catat game</small></span>${ic('arrow')}</button>` : ''}
+  <div class="tiles">
+    <button class="tile" onclick="goPage('coaching')"><span class="top"><span class="badge" style="background:color-mix(in srgb,var(--court) 22%,transparent)">🧑‍🏫</span>${ic('arrow')}</span>
+      <b>Habis coaching?</b><small>Catat kata kunci dan PR-nya</small></button>
+    <button class="tile" onclick="goPage('latihan')"><span class="top"><span class="badge" style="background:var(--lime);color:var(--lime-ink)">📖</span>${ic('arrow')}</span>
+      <b>Latihan</b><small>Tips teknik dan 1 drill per topik</small></button></div>
   ${steps.every(s => s[1]) ? '' : `<div class="sec-head"><p class="label">Langkah pertama</p></div>
     <div class="card checklist">${steps.map(([t, ok, go]) => ok ? `<div class="ok"><i>✓</i><span>${esc(t)}</span></div>`
       : `<button onclick="${go}"><i></i><span>${esc(t)}</span>${ic('arrow')}</button>`).join('')}</div>`}
@@ -1527,20 +1805,22 @@ function viewBeranda() {
   ${fromCoachCard()}
   ${ft ? `<div class="sec-head"><p class="label">Fokus minggu ini</p></div>${coachCard(ft)}` : ''}
   ${g30.length ? `<div class="sec-head"><p class="label">30 hari terakhir</p></div>
-    <div class="card stats"><div><b class="num">${g30.length}</b><small>game</small></div><div><b class="num">${r30.w}</b><small>menang</small></div>
-      <div><b class="num">${r30.l}</b><small>kalah</small></div><div><b class="num">${Math.round(r30.w / g30.length * 100)}%</b><small>menang</small></div></div>
-    ${weak.length ? `<p class="hint">${ic('x')}Paling sering kurang: ${weak.map(x => `${esc(TAGS[x.t].bad)} (${x.k}×)`).join(', ')}</p>` : ''}` : ''}
+    <div class="card"><div class="stats withring" style="padding:0">${(p => `<div class="ring num" style="--p:${p}" aria-label="${p}% menang">${p}%</div>`)(Math.round(r30.w / g30.length * 100))}
+      <div><b class="num">${g30.length}</b><small>game</small></div><div><b class="num" style="color:var(--green)">${r30.w}</b><small>menang</small></div>
+      <div><b class="num" style="color:var(--warn)">${r30.l}</b><small>kalah</small></div></div>
+    ${weak.length ? `<div class="weakchips">Paling sering kurang ${weak.map(x => `<span>${esc(TAGS[x.t].bad)} · ${x.k}×</span>`).join('')}</div>` : ''}</div>` : ''}
   <div class="sec-head"><p class="label">Riwayat</p></div>
-  ${done.length || coachings.length ? [...done.map(p => ({at: p.started_at, p})), ...coachings.map(l => ({at: l.held_on + 'T12:00:00', l}))]
-    .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 10).map(({p, l}) => {
+  ${history.length ? history.slice(0, berandaAll ? history.length : 5).map(({p, l}) => {
       if (l) return `<button class="pinbar ghost" onclick="goPage('coachingdetail', '${l.id}')"><span class="res-pill coach">🧑‍🏫</span>
         <span class="grow"><b>Coaching · ${esc(coachDay(l.held_on))}${l.coach ? ` · ${esc(l.coach)}` : ''}</b>
         <small>${(l.topics || []).length ? esc(l.topics.map(t => TAGS[t] ? TAGS[t].good : t).join(', ')) : 'Catatan coaching'}</small></span>${ic('arrow')}</button>`;
       const r = wl(p.games), b = topTags(tagItems(p), 'bad', 1)[0];
       return `<button class="pinbar ghost" onclick="goPage('ringkasan', '${p.id}')"><span class="res-pill ${r.w >= r.l && r.w ? 'W' : 'L'}">${r.w}–${r.l}</span>
         <span class="grow"><b>${esc(idDay(p.started_at))}${p.place ? ` · ${esc(p.place)}` : ''}</b>
-        <small>${`${p.games.length} game`}${b ? ` · kurang: ${esc(TAGS[b.t].bad)}` : ''}</small></span>${ic('arrow')}</button>`;
-    }).join('') : `<p class="muted" style="padding:0 4px">Belum ada catatan. Tap ➕ Main waktu kamu mulai main.</p>`}
+        <small>${`${p.games.length} game`}${r.d ? ` · ${r.d} seri` : ''}${b ? ` · kurang: ${esc(TAGS[b.t].bad)}` : ''}</small></span>${ic('arrow')}</button>`;
+    }).join('') + (history.length > 5 && !berandaAll ? `<div class="row" style="justify-content:center">
+      <button class="btn text" onclick="berandaAll = true; render()">Lihat semua (${history.length})</button></div>` : '')
+    : `<p class="muted" style="padding:0 4px">Belum ada catatan. Tap ➕ Main di bawah waktu kamu mulai main.</p>`}
   ${LEGAL}`;
 }
 const userFirstName = () => {
@@ -1592,8 +1872,11 @@ function finishOnboard(skip) {
 function startPlay() {
   if (openPlay()) { goPage('catat'); return; }
   const place = (document.getElementById('place') || {}).value || '', format = lastFormat();
+  const racket_ids = (startPlay.rackets || lastRackets()).filter(id => racketById(id));
+  if (racket_ids.length) rememberRackets(racket_ids);
   diary.unshift({id: crypto.randomUUID(), started_at: new Date().toISOString(), ended_at: null, place: place.trim().slice(0, 120) || null,
-    format, games: [], good: [], bad: [], lesson: null, dirty: true});
+    format, games: [], good: [], bad: [], lesson: null, racket_ids, racket_id: racket_ids[0] || null, dirty: true});
+  startPlay.rackets = null;
   saveDiary(); track('play_start', {format}); render(); window.scrollTo(0, 0);
 }
 // Singles or doubles, picked before starting; the last choice is remembered. A doubles loss counts half on the rating.
@@ -1637,14 +1920,20 @@ function viewCatat() {
     <p class="kicker">Main sendiri</p>
     <h1 class="title">Mulai main</h1>
     <p class="sub">Catat tiap game waktu main. Skor dan lawan nggak wajib.</p>
+    ${startLinkCard()}
     <div class="card"><p class="label">Main apa?</p>
       <div class="seg">${Object.entries(FORMAT_ID).map(([k, l]) => `<button class="${lastFormat() === k ? 'on' : ''}" onclick="setFormat('${k}')">${l}</button>`).join('')}</div>
       <p class="muted" style="font-size:12.5px;margin:8px 0 0">${lastFormat() === 'double' ? 'Double: menang dihitung penuh, kalah dihitung setengah ke level kamu.' : 'Single: menang dan kalah dihitung penuh ke level kamu.'}</p>
       <p class="label" style="margin-top:14px">Main di mana? (opsional)</p>
       <input id="place" class="linkin" maxlength="120" placeholder="Contoh: Senayan, lapangan komplek" value="${esc(last)}" oninput="startPlay.place = this.value">
+      ${rackets.length ? `<p class="label" style="margin-top:14px">Raket yang dipakai</p>
+      <div onclick="const b = event.target.closest('[data-rk]'); if (b) { startPlay.rackets = startPlay.rackets || lastRackets(); toggleId(startPlay.rackets, b.dataset.rk); render(); }">
+        ${racketChips(startPlay.rackets || lastRackets(), 'data-rk')}</div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Boleh lebih dari satu. Dipakai buat hitung umur senar di Gear.</p>` : ''}
 </div>
     <button class="btn primary big" onclick="startPlay()">${ic('ball')}Mulai main</button>
-    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn text" onclick="goPage('coaching')">🧑‍🏫 Habis coaching? Catat di sini</button></div>
+    <button class="pinbar ghost" style="margin-top:10px" onclick="goPage('coaching')"><span class="res-pill coach">🧑‍🏫</span>
+      <span class="grow"><b>Habis coaching?</b><small>Catat yang diajarkan, kata kunci, dan PR-nya</small></span>${ic('arrow')}</button>
     ${ft ? `<div class="sec-head"><p class="label">Ingat fokus kamu</p></div><div class="card"><b>${esc(TAGS[ft].bad)}:</b> “${esc(coachCue(ft) || COACH[ft].cue)}”${coachCue(ft) ? ' <span class="muted">(kata pelatih)</span>' : ''}</div>` : ''}
     <div class="card tipcard"><p class="label">💡 Tips</p><p id="tiptext">${esc(TIPS[0])}</p></div>
     ${LEGAL}`;
@@ -1653,9 +1942,9 @@ function viewCatat() {
 
   const offs = [0, 24, 40, 24, 0, -24, -40, -24];   // the zig-zag of the path
   const step = (g, i) => `<div class="pstep">
-      <button class="pnode ${g.res}" style="--x:${offs[i % offs.length]}px" onclick="openGameSheet(${i})" aria-label="Game ${i + 1}">${g.res === 'W' ? '✓' : '✕'}</button>
+      <button class="pnode ${g.res}" style="--x:${offs[i % offs.length]}px" onclick="openGameSheet(${i})" aria-label="Game ${i + 1}">${resOf(g).mark}</button>
       <button class="pcard ${g.res}" onclick="openGameSheet(${i})">
-        <span class="ptop"><b>${g.res === 'W' ? 'Menang' : 'Kalah'}${scoreText(g) ? ` ${scoreText(g)}` : ''}</b><small>Game ${i + 1}</small></span>
+        <span class="ptop"><b>${resOf(g).txt}${scoreText(g) ? ` ${scoreText(g)}` : ''}</b><small>Game ${i + 1}</small></span>
         ${(g.good || []).length ? `<small>👍 ${esc(g.good.map(t => TAGS[t].good).join(', '))}</small>` : ''}
         ${(g.bad || []).length ? `<small>👎 ${esc(g.bad.map(t => TAGS[t].bad).join(', '))}</small>` : ''}
         ${g.note ? `<small class="note">“${esc(g.note)}”</small>` : ''}
@@ -1663,7 +1952,7 @@ function viewCatat() {
   const hasNotes = (op.good || []).length || (op.bad || []).length || op.lesson;
   return `
   <p class="kicker">Lagi main · ${FORMAT_ID[op.format] || 'Single'}${op.place ? ` · ${esc(op.place)}` : ''}</p>
-  <div class="phead"><div class="wlbig"><div class="w"><b class="num">${r.w}</b><span>menang</span></div><div class="l"><b class="num">${r.l}</b><span>kalah</span></div></div>
+  <div class="phead"><div class="wlbig"><div class="w"><b class="num">${r.w}</b><span>menang</span></div><div class="l"><b class="num">${r.l}</b><span>kalah</span></div>${r.d ? `<div class="d"><b class="num">${r.d}</b><span>seri</span></div>` : ''}</div>
     ${st.n >= 2 && st.res === 'W' ? `<span class="streak">🔥 ${st.n}</span>` : ''}</div>
   <p class="quote" id="quote">“${esc(quotesFor(op)[rotateQuote.i % quotesFor(op).length])}”</p>
   <div class="path">
@@ -1709,35 +1998,31 @@ function openGameSheet(i, id) {
   const old = i != null ? op.games[i] : null, num = i != null ? i + 1 : op.games.length + 1;
   const g = old ? {res: old.res, me: old.me, opp: old.opp} : {res: null, me: null, opp: null};
   let stepNo = 0, done = null;
-  // The score has to agree with the result picked: no draws, and the winner has more games. 0-0 = no score.
-  const scoreCheck = () => {
-    const me = g.me || 0, opp = g.opp || 0;
-    if (!me && !opp) return null;
-    if (me === opp) return 'tie';
-    return (me > opp) === (g.res === 'W') ? 'ok' : 'mismatch';
-  };
+  // The score has to agree with the result picked: the winner has more games, a draw is level. 0-0 = no score.
+  const scoreRes = () => g.me > g.opp ? 'W' : g.me < g.opp ? 'L' : 'D';
+  const scoreCheck = () => !(g.me || 0) && !(g.opp || 0) ? null : scoreRes() === g.res ? 'ok' : 'mismatch';
   const STEPS = 2;
   const box = document.createElement('div');
   box.className = 'sheet';
   const next = (label, a = 'next') => `<button class="btn primary big" data-a="${a}">${label}</button>`;
   const body = () => {
-    if (done) return `<div class="cele"><div class="cele-emoji">${done.res === 'W' ? '🔥' : '💪'}</div>
+    if (done) return `<div class="cele"><div class="cele-emoji">${done.res === 'W' ? '🔥' : done.res === 'D' ? '🤝' : '💪'}</div>
       <h3>${esc(done.head)}</h3><p class="muted" style="font-size:15px">${esc(done.sub)}</p>
       ${done.tip ? `<div class="card tipcard" style="text-align:left;margin:16px 0 0"><p class="label">💡 Buat game berikutnya</p><p>${esc(done.tip)}</p></div>` : ''}
       <div style="margin-top:20px">${next('Lanjut main', 'close')}</div></div>`;
     if (stepNo === 0) return `<h3>Game ${num}: hasilnya?</h3>
       <div class="resrow big"><button class="resbtn W ${g.res === 'W' ? 'on' : ''}" data-r="W"><span>✅</span>Menang</button>
-        <button class="resbtn L ${g.res === 'L' ? 'on' : ''}" data-r="L"><span>❌</span>Kalah</button></div>`;
+        <button class="resbtn L ${g.res === 'L' ? 'on' : ''}" data-r="L"><span>❌</span>Kalah</button>
+        <button class="resbtn D ${g.res === 'D' ? 'on' : ''}" data-r="D"><span>🤝</span>Seri</button></div>`;
     if (stepNo === 1) {
-      const chk = scoreCheck(), lbl = g.res === 'W' ? 'Menang' : 'Kalah';
+      const chk = scoreCheck(), lbl = RES[g.res].txt;
       return `<h3>Skornya berapa?</h3><p class="muted">Kamu pilih <b>${lbl}</b>. Skor opsional, lewati kalau nggak ingat.</p>
       <div class="scorerow">${['me', 'opp'].map(k => `<div class="sstep"><small>${k === 'me' ? 'Kamu' : 'Lawan'}</small>
         <div><button data-s="${k}" data-d="-1" aria-label="Kurangi">−</button><b class="num">${g[k] ?? 0}</b><button data-s="${k}" data-d="1" aria-label="Tambah">+</button></div></div>`).join('')}</div>
-      ${chk === 'tie' ? `<p class="hint warn" style="margin-top:12px">${ic('x')}Skornya seri. Di tenis harus ada yang menang, cek lagi skornya.</p>`
-        : chk === 'mismatch' ? `<p class="hint warn" style="margin-top:12px">${ic('x')}Kamu pilih ${lbl}, tapi skornya ${g.me}-${g.opp}.</p>
-          <button class="btn sm soft" data-a="flip">Ganti jadi ${g.res === 'W' ? 'Kalah' : 'Menang'}</button>`
+      ${chk === 'mismatch' ? `<p class="hint warn" style="margin-top:12px">${ic('x')}Kamu pilih ${lbl}, tapi skornya ${g.me}-${g.opp}.</p>
+          <button class="btn sm soft" data-a="flip">Ganti jadi ${RES[scoreRes()].txt}</button>`
         : chk === 'ok' ? `<p class="hint" style="margin-top:12px;color:var(--green)">✓ ${lbl} ${g.me}-${g.opp}</p>` : ''}
-      <div class="gnav"><button class="btn primary big" data-a="save" ${chk === 'tie' || chk === 'mismatch' ? 'disabled' : ''}>Simpan</button><button class="btn text" data-a="noscore">Tanpa skor</button></div>`;
+      <div class="gnav"><button class="btn primary big" data-a="save" ${chk === 'mismatch' ? 'disabled' : ''}>Simpan</button><button class="btn text" data-a="noscore">Tanpa skor</button></div>`;
     }
     return '';
   };
@@ -1761,8 +2046,8 @@ function openGameSheet(i, id) {
     if (old || past) { close(); toast('Tersimpan'); return; }
     track('play_game', {res: game.res});
     const st = streakOf(op.games), r = wl(op.games), bad = (op.bad || [])[0];
-    done = {res: game.res, head: pick(game.res === 'W' ? WIN_TOAST : LOSS_TOAST),
-      sub: `Game ${num} tercatat · ${r.w} menang, ${r.l} kalah${st.n >= 2 ? ` · ${st.n} ${st.res === 'W' ? 'menang' : 'kalah'} beruntun` : ''}`,
+    done = {res: game.res, head: pick(game.res === 'W' ? WIN_TOAST : game.res === 'D' ? DRAW_TOAST : LOSS_TOAST),
+      sub: `Game ${num} tercatat · ${wlText(r)}${st.n >= 2 && st.res !== 'D' ? ` · ${st.n} ${st.res === 'W' ? 'menang' : 'kalah'} beruntun` : ''}`,
       tip: bad ? `${TAGS[bad].bad}: ${COACH[bad].cue}` : game.res === 'L' ? pick(TIPS) : ''};
     draw();
   };
@@ -1775,7 +2060,7 @@ function openGameSheet(i, id) {
     else if (b.dataset.s) {
       g[b.dataset.s] = Math.max(0, Math.min(99, (g[b.dataset.s] || 0) + +b.dataset.d));
       g.me = g.me ?? 0; g.opp = g.opp ?? 0;
-    } else if (a === 'flip') { g.res = g.res === 'W' ? 'L' : 'W';
+    } else if (a === 'flip') { g.res = scoreRes();
     } else if (a === 'noscore') { g.me = null; g.opp = null; save(); return; }
     else if (a === 'back') stepNo--;
     else if (a === 'save') {
@@ -1806,16 +2091,19 @@ function finishPlay(op) {
   op.ended_at = new Date().toISOString(); op.dirty = true;
   try { if (op.place) localStorage.setItem('10nis-last-place', op.place); } catch (e) {}
   saveDiary(); track('play_end', {games: op.games.length, format: op.format || 'single', ...wl(op.games)});
+  buzz(60);   // a firm buzz: the session is done
   page = {kind: 'ringkasan', slug: op.id};
   history.replaceState(null, '', pagePath());
   render(); window.scrollTo(0, 0);
+  // The week's first check-in: its ball drops into the can, over the summary.
+  celebrateIfEarned(canState({withoutPlay: op.id}), canState());
 }
 // The session's one note: what went well, what didn't (up to 3 each) and a line of text (kept in `lesson`).
 // Open any time while playing, asked once at "Selesai main" (finishing), and editable from the summary.
 function openNotesSheet(id, {finishing} = {}) {
   const p = playById(id);
   if (!p) return;
-  const n = {good: [...(p.good || [])], bad: [...(p.bad || [])], note: p.lesson || '', format: p.format || 'single'};
+  const n = {good: [...(p.good || [])], bad: [...(p.bad || [])], note: p.lesson || '', format: p.format || 'single', rackets: usedRackets(p)};
   const box = document.createElement('div');
   box.className = 'sheet';
   const chips = kind => `<div class="chips">${Object.keys(TAGS).map(t => `<button class="tagchip ${n[kind].includes(t) ? 'on' : ''}" data-k="${kind}" data-t="${t}">${esc(TAGS[t][kind])}</button>`).join('')}</div>`;
@@ -1823,10 +2111,11 @@ function openNotesSheet(id, {finishing} = {}) {
     box.innerHTML = `<div class="card sheetin gflow notesflow" role="dialog" aria-label="Catatan sesi">
       <div class="gbar"><button class="x" data-a="close" aria-label="Tutup">${ic('x')}</button>
         <b style="flex:1">${finishing ? 'Selesai main' : 'Catatan sesi'}</b></div>
-      ${finishing ? `<p class="muted" style="margin-top:0">${(r => `${p.games.length} game · ${r.w} menang, ${r.l} kalah`)(wl(p.games))}. Semuanya opsional.</p>` : ''}
+      ${finishing ? `<p class="muted" style="margin-top:0">${p.games.length} game · ${wlText(wl(p.games))}. Semuanya opsional.</p>` : ''}
       <div class="seg" style="margin-bottom:6px">${Object.entries(FORMAT_ID).map(([k, l]) => `<button class="${n.format === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
       <h3>👍 Apa yang jalan bagus?</h3><p class="muted">Pilih sampai 3.</p>${chips('good')}
       <h3>👎 Apa yang kurang?</h3><p class="muted">Pilih sampai 3. Ini bahan tips kamu.</p>${chips('bad')}
+      ${rackets.length ? `<h3>🎾 Raket</h3><p class="muted">Yang dipakai sesi ini. Boleh lebih dari satu.</p>${racketChips(n.rackets, 'data-rk')}` : ''}
       <h3>📝 Catatan</h3><p class="muted">Satu hal yang kamu pelajari, atau apa yang terjadi.</p>
       <textarea id="n-note" maxlength="280" placeholder="Contoh: servis kedua masuk terus, tapi backhand nyangkut">${esc(n.note)}</textarea>
       <div class="gnav"><button class="btn primary big" data-a="save">${finishing ? `${ic('trophy')}Selesai & lihat ringkasan` : 'Simpan'}</button></div></div>`;
@@ -1843,9 +2132,12 @@ function openNotesSheet(id, {finishing} = {}) {
       const l = n[b.dataset.k], j = l.indexOf(b.dataset.t);
       if (j >= 0) l.splice(j, 1); else { l.push(b.dataset.t); if (l.length > 3) l.shift(); }
     } else if (b.dataset.f) n.format = b.dataset.f;
+    else if (b.dataset.rk) toggleId(n.rackets, b.dataset.rk);
     else if (b.dataset.a === 'close') { close(); return; }
     else if (b.dataset.a === 'save') {
       p.good = n.good; p.bad = n.bad; p.lesson = n.note.trim().slice(0, 280) || null; p.format = n.format; p.dirty = true;
+      p.racket_ids = n.rackets; p.racket_id = n.rackets[0] || null;
+      if (n.rackets.length) rememberRackets(n.rackets);
       close();
       if (finishing) { finishPlay(p); return; }
       saveDiary(); render(); toast('Tersimpan'); return;
@@ -1864,18 +2156,17 @@ function viewRingkasan() {
     return view404();
   }
   document.title = `Ringkasan ${idDay(p.started_at)} · 10nis`;
-  const r = wl(p.games), pr = praise(r.w, r.l, p.id), good = topTags(tagItems(p), 'good', 3), bad = topTags(tagItems(p), 'bad', 2);
-  const firstDone = diary.filter(x => x.ended_at).length === 1;
+  const r = wl(p.games), pr = praise(r.w, r.l, p.id, r.d), good = topTags(tagItems(p), 'good', 3), bad = topTags(tagItems(p), 'bad', 2);
   return `
-  <p class="kicker">${esc(idDay(p.started_at))} · ${FORMAT_ID[p.format] || 'Single'}${p.place ? ` · ${esc(p.place)}` : ''}${(rk => rk ? ` · ${esc(racketName(rk))}` : '')(racketById(p.racket_id))}</p>
+  <p class="kicker">${esc(idDay(p.started_at))} · ${FORMAT_ID[p.format] || 'Single'}${p.place ? ` · ${esc(p.place)}` : ''}${usedRackets(p).map(id => ` · ${esc(racketName(racketById(id)))}`).join('')}</p>
   <h1 class="title">${esc(pr.h)}</h1>
   <p class="sub" style="font-size:15px">${esc(pr.p)}</p>
-  <div class="card stats"><div><b class="num">${p.games.length}</b><small>game</small></div><div><b class="num">${r.w}</b><small>menang</small></div><div><b class="num">${r.l}</b><small>kalah</small></div></div>
+  <div class="card stats"><div><b class="num">${p.games.length}</b><small>game</small></div><div><b class="num">${r.w}</b><small>menang</small></div><div><b class="num">${r.l}</b><small>kalah</small></div>${r.d ? `<div><b class="num">${r.d}</b><small>seri</small></div>` : ''}</div>
   ${user && !playRatings ? (loadPlayRatings(), '') : ''}${(pr => pr ? `<div class="card lvchange"><span><small>Level 10nis</small><b class="num">${toScore(pr.before).toFixed(1)} → ${toScore(pr.after).toFixed(1)}</b></span>
       <span class="delta ${pr.after >= pr.before ? 'up' : 'down'}">${fmtDelta(toScore(pr.after) - toScore(pr.before))}</span></div>
       ${p.format === 'double' && wl(p.games).l ? '<p class="hint">Double: kalah dihitung setengah, karena sebagian bukan salah kamu.</p>' : ''}`
     : user && p.ended_at && p.games.length ? `<p class="hint">${ic('trophy')}Level 10nis kamu diperbarui setelah sesi ini tersimpan.</p>` : '')(playRatings && playRatings[p.id])}
-  ${p.games.length ? `<div class="card glist">${p.games.map((g, i) => `<button class="grow-row" onclick="openGameSheet(${i}, '${p.id}')" aria-label="Ubah game ${i + 1}"><span class="res-pill ${g.res}">${g.res === 'W' ? '✓' : '✕'}</span>
+  ${p.games.length ? `<div class="card glist">${p.games.map((g, i) => `<button class="grow-row" onclick="openGameSheet(${i}, '${p.id}')" aria-label="Ubah game ${i + 1}"><span class="res-pill ${g.res}">${resOf(g).mark}</span>
     <span class="grow"><b>Game ${i + 1}${scoreText(g) ? ` · ${scoreText(g)}` : ''}</b>${g.note ? `<small class="note">“${esc(g.note)}”</small>` : ''}</span>${ic('pen')}</button>`).join('')}</div>` : ''}
   ${p.ended_at ? `<div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><small class="muted">${p.games.length ? 'Tap game untuk ubah hasil atau skor.' : 'Belum ada game.'}</small>
     <button class="btn sm soft" onclick="openGameSheet(undefined, '${p.id}')">${ic('plus')}Tambah game</button></div>` : ''}
@@ -1901,11 +2192,7 @@ function viewRingkasan() {
     <button class="btn sm soft" onclick="sharePlayText('${p.id}')">${ic('share')}Bagikan teks</button>
     <button class="btn sm soft" onclick="goPage('catat')">${ic('plus')}Mulai main lagi</button>
     <button class="btn sm soft" onclick="goPage('beranda')">Ke Beranda</button></div>
-  ${isAnon() && firstDone && !snoozed('10nis-save-nudge') ? `<div class="card" style="margin-top:18px">
-    <p style="margin:0 0 4px"><b>Tersimpan ✅</b></p>
-    <p class="muted" style="margin:0 0 12px;font-size:13.5px">Simpan ke akun Google supaya diary kamu bisa dibuka dari HP lain.</p>
-    <div class="row" style="flex-wrap:wrap"><button class="btn sm primary" onclick="goTab('account')">${GOOGLE}Simpan ke Google</button>
-      <button class="btn sm text" onclick="snooze('10nis-save-nudge', 3); render()">Nanti</button></div></div>` : ''}
+  ${p.ended_at ? `<div style="margin-top:18px">${saveNudge(1)}</div>` : ''}
   <div class="row" style="justify-content:center;margin-top:18px"><button class="btn text danger" onclick="deletePlay('${p.id}')">Hapus sesi ini</button></div>
   ${LEGAL}`;
 }
@@ -1925,7 +2212,7 @@ function playShareText(id) {
   const p = playById(id), r = wl(p.games), good = topTags(tagItems(p), 'good', 2), bad = topTags(tagItems(p), 'bad', 1)[0];
   return [
     `🎾 *Diary tenis* · ${idDay(p.started_at)}${p.place ? ` · ${p.place}` : ''}`,
-    `*${r.w} menang · ${r.l} kalah*`,
+    `*${r.w} menang · ${r.d ? `${r.d} seri · ` : ''}${r.l} kalah*`,
     p.games.map(g => `${resIcon(g)}${scoreText(g) ? ' ' + scoreText(g) : ''}`).join('  '),
     good.length ? `👍 Jalan: ${good.map(x => TAGS[x.t].good.toLowerCase()).join(', ')}` : '',
     bad ? `🎯 Fokus berikutnya: ${TAGS[bad.t].bad.toLowerCase()} (“${COACH[bad.t].cue.replace(/\.$/, '')}”)` : '',
@@ -1973,10 +2260,10 @@ async function playCard(id) {
     s.split(/\s+/).forEach(w => { const tt = (out[out.length - 1] + ' ' + w).trim(); if (x.measureText(tt).width > maxW && out[out.length - 1]) out.push(w); else out[out.length - 1] = tt; });
     return out;
   };
-  const head = praise(r.w, r.l, p.id).h.replace(/[^\p{L}\p{N}\s,.!?'-]/gu, '').trim();
+  const head = praise(r.w, r.l, p.id, r.d).h.replace(/[^\p{L}\p{N}\s,.!?'-]/gu, '').trim();
   const day = new Date(p.started_at).toLocaleDateString('id-ID', {weekday: 'long', day: 'numeric', month: 'long'});
   const where = p.place ? ` · ${p.place}` : '';
-  const res = g => scoreText(g) || (g.res === 'W' ? '✓' : '✕');
+  const res = g => scoreText(g) || resOf(g).mark;
   // A top-down hard court, for frames without a photo.
   const court = (X, Y, w, h) => {
     x.fillStyle = '#2f6f4e'; x.fillRect(X, Y, w, h);
@@ -2042,7 +2329,7 @@ async function playCard(id) {
     p.games.slice(0, rows).forEach((g, i) => {
       const yy = y + 42 + i * 58;
       text(`Game ${i + 1}`, M, yy, F(500, 32), t.muted);
-      text(g.res === 'W' ? 'Menang' : 'Kalah', M + 260, yy, F(700, 32), g.res === 'W' ? t.accent : t.ink);
+      text(resOf(g).txt, M + 260, yy, F(700, 32), g.res === 'W' ? t.accent : t.ink);
       cond(true); text(scoreText(g), W - M, yy, F(700, 34), t.ink, 'right'); cond(false);
     });
     if (p.games.length > rows) text(`+ ${p.games.length - rows} game lagi`, M, y + 42 + rows * 58, F(500, 28), t.muted);
@@ -2146,11 +2433,11 @@ let lf = null;   // the lesson being written: {id, editing, held_on, coach, plac
 function coachingForm(id) {
   const l = id && coachingById(id);
   if (l) return {...l, editing: true, coach: l.coach || '', place: l.place || '', topics: [...(l.topics || [])],
-    cues: [...(l.cues || []), '', ''].slice(0, 2), homework: l.homework || '', target: l.target || '', note: l.note || ''};
+    cues: [...(l.cues || []), '', ''].slice(0, 2), homework: l.homework || '', target: l.target || '', note: l.note || '', racket_ids: usedRackets(l)};
   let coach = '';
   try { coach = localStorage.getItem('10nis-last-coach') || ''; } catch (e) {}
   return {id: crypto.randomUUID(), editing: false, held_on: todayISO(), coach, place: '', topics: [], cues: ['', ''],
-    homework: '', target: '', feel: null, note: ''};
+    homework: '', target: '', feel: null, note: '', racket_ids: lastRackets()};
 }
 const coachingById = id => coachings.find(l => l.id === id) || null;
 function viewCoaching() {
@@ -2171,6 +2458,8 @@ function viewCoaching() {
     <div class="coachrow"><label><span class="label">Tanggal</span><input type="date" class="linkin" value="${esc(lf.held_on)}" oninput="lf.held_on = this.value"></label>
       <label><span class="label">Pelatih</span>${inp('coach', 'Nama pelatih', 80)}</label></div>
     <label><span class="label">Tempat</span>${inp('place', 'Contoh: Senayan', 120)}</label>
+    ${rackets.length ? `<span class="label">Raket yang dipakai</span>
+    <div onclick="const b = event.target.closest('[data-rk]'); if (b) { toggleId(lf.racket_ids, b.dataset.rk); render(); }">${racketChips(lf.racket_ids, 'data-rk')}</div>` : ''}
   </div>
   <div class="sec-head"><p class="label">Yang dilatih hari ini</p></div>
   <div class="card"><p class="muted" style="margin:0 0 8px;font-size:13.5px">Pilih sampai 3.</p>
@@ -2197,17 +2486,31 @@ const TOPIC_WORDS = {servis: /\bserv(e|es|is|ice|ing)\b/, return: /\breturns?\b/
   volley: /\bvolley|\bvoli\b|\bnet ?play\b/, footwork: /\bfootwork|\bkaki\b|\bagility\b/, posisi: /\bposisi|\bpositioning\b/,
   mental: /\bmental\b/, fisik: /\bfisik\b|\bfitness\b|\bstamina\b|\bconditioning\b/};
 const topicsFromTitle = title => Object.keys(TOPIC_WORDS).filter(t => TOPIC_WORDS[t].test(String(title || '').toLowerCase()));
-async function fillCoachingFromLink(btn) {
-  const url = (lf.link || '').trim();
-  if (!/^https?:\/\/\S+$/.test(url)) { toast('Tempel link lengkap, mulai dengan https://'); return; }
+// Read a Kuyy/Reclub link through /api/import. Null (after a toast) when it can't be read.
+async function readActivityLink(url, btn) {
+  url = (url || '').trim();
+  const m = url.match(/https?:\/\/\S+/);   // a pasted invite has text around the link
+  if (!m) { toast('Tempel link lengkap, mulai dengan https://'); return null; }
+  const label = btn && btn.textContent;
   if (btn) { btn.disabled = true; btn.textContent = 'Membaca…'; }
-  let d = null;
   try {
-    const r = await fetch('/api/import?url=' + encodeURIComponent(url));
-    d = await r.json().catch(() => null);
-    if (!d || d.error || !d.source) { toast(d && d.error ? `Link nggak bisa dibaca: ${d.error}` : 'Link nggak bisa dibaca'); return; }
-  } catch (e) { toast('Link nggak bisa dibaca. Cek sinyal, lalu coba lagi'); return; }
-  finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = 'Isi otomatis'; } }
+    const r = await fetch('/api/import?url=' + encodeURIComponent(m[0]));
+    const d = await r.json().catch(() => null);
+    if (!d || d.error || !d.source) { toast(d && d.error ? `Link nggak bisa dibaca: ${d.error}` : 'Link nggak bisa dibaca'); return null; }
+    return d;
+  } catch (e) { toast('Link nggak bisa dibaca. Cek sinyal, lalu coba lagi'); return null; }
+  finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = label; } }
+}
+async function fillCoachingFromLink(btn) {
+  const d = await readActivityLink(lf.link, btn);
+  if (!d) return;
+  const got = applyCoachingImport(d);
+  track('import', {source: d.source, kind: 'coaching'});
+  render();
+  toast(got.length ? `Diisi dari ${d.source}: ${got.join(', ')}` : `Link ${d.source} terbaca, tapi detailnya kosong`);
+}
+// Put what a link says into the coaching form; returns what was filled in.
+function applyCoachingImport(d) {
   const got = [];
   if (d.activity && /^\d{4}-\d{2}-\d{2}$/.test(d.activity.date || '')) { lf.held_on = d.activity.date; got.push('tanggal'); }
   if (d.venue) { lf.place = String(d.venue).slice(0, 120); got.push('tempat'); }
@@ -2215,9 +2518,59 @@ async function fillCoachingFromLink(btn) {
   const topics = topicsFromTitle(d.title);
   if (topics.length) { lf.topics = [...new Set([...lf.topics, ...topics])].slice(0, 3); got.push('yang dilatih'); }
   if (d.title && !(lf.note || '').trim()) { lf.note = String(d.title).slice(0, 500); got.push('catatan'); }
-  track('import', {source: d.source, kind: 'coaching'});
+  return got;
+}
+
+// ---------- Mulai main from a Kuyy/Reclub link ----------
+// Paste the activity link; the server guesses from the title, description and Reclub's own fields whether it is
+// a mabar or a coaching class (guessKind in functions/api/_shared.js). A sure guess becomes the main button, an
+// unsure one asks. Mabar starts a diary session at that venue; coaching opens the coaching form, filled in.
+const startLink = {url: '', d: null};
+async function checkStartLink(btn) {
+  startLink.d = null;
+  const d = await readActivityLink(startLink.url, btn);
+  if (!d) { render(); return; }
+  startLink.d = d;
+  track('import', {source: d.source, kind: 'start_check', guess: d.kind ? d.kind.kind : null, sure: !!(d.kind && d.kind.sure)});
   render();
-  toast(got.length ? `Diisi dari ${d.source}: ${got.join(', ')}` : `Link ${d.source} terbaca, tapi detailnya kosong`);
+}
+function startLinkCard() {
+  const d = startLink.d, g = d && d.kind, date = d && d.activity && d.activity.date;
+  const btn = (kind, main) => `<button class="btn sm ${main ? 'primary' : 'soft'}" onclick="startFromLink('${kind}')">${kind === 'mabar' ? '🎾 Mulai mabar' : '🧑‍🏫 Catat coaching'}</button>`;
+  const first = g ? g.kind : 'mabar', other = first === 'mabar' ? 'coaching' : 'mabar';
+  return `<div class="card"><p class="label" style="margin-bottom:6px">Dari Kuyy / Reclub?</p>
+    <div class="linkrow"><input class="linkin" inputmode="url" placeholder="Tempel link kuyy.id atau reclub.co" value="${esc(startLink.url)}"
+      oninput="startLink.url = this.value; startLink.d = null" onkeydown="if (event.key === 'Enter') checkStartLink(this.nextElementSibling)">
+      <button class="btn sm primary" onclick="checkStartLink(this)">Cek</button></div>
+    ${!d ? '<p class="muted" style="margin:8px 0 0;font-size:12.5px">Tempel link aktivitasnya. 10nis cek itu mabar atau coaching, lalu isi tempatnya.</p>'
+    : `<div class="linkres"><b>${esc(d.title || 'Aktivitas ' + d.source)}</b>
+      <small>${[d.source, date && coachDay(date), d.venue].filter(Boolean).map(esc).join(' · ')}</small>
+      ${d.partial ? '<small>Link ini cuma memuat judulnya. Tempat dan tanggal isi sendiri, ya.</small>' : ''}
+      <p>${g && g.sure ? `Kelihatannya <b>${g.kind === 'mabar' ? 'mabar 🎾' : 'coaching 🧑‍🏫'}</b>.` : g ? `Mungkin ${g.kind === 'mabar' ? 'mabar' : 'coaching'}, tapi kurang yakin. Yang mana?` : 'Ini mabar atau coaching?'}</p>
+      ${date && date !== todayISO() ? `<p class="muted" style="font-size:12.5px">Aktivitas ini tanggal ${esc(coachDay(date))}.${first === 'mabar' ? ' Sesi main dicatat mulai sekarang.' : ''}</p>` : ''}
+      <div class="row" style="flex-wrap:wrap">${btn(first, !!(g && g.sure))}${btn(other, false)}</div></div>`}</div>`;
+}
+function startFromLink(kind) {
+  const d = startLink.d;
+  if (!d) return;
+  track('import', {source: d.source, kind: 'start_' + kind, guess: d.kind ? d.kind.kind : null, sure: !!(d.kind && d.kind.sure)});
+  startLink.url = ''; startLink.d = null;
+  if (kind === 'coaching') {
+    lf = coachingForm(null);
+    const got = applyCoachingImport(d);
+    goPage('coaching');
+    toast(got.length ? `Diisi dari ${d.source}: ${got.join(', ')}` : `Link ${d.source} terbaca`);
+    return;
+  }
+  // Doubles or singles from the title, else the last choice.
+  const t = String(d.title || '').toLowerCase();
+  const fmt = /\b(doubles?|ganda)\b/.test(t) ? 'double' : /\b(singles?|tunggal)\b/.test(t) ? 'single' : lastFormat();
+  try { localStorage.setItem('10nis-last-format', fmt); } catch (e) {}
+  const place = String(d.venue || '').slice(0, 120);
+  startPlay.place = place;
+  const inp = document.getElementById('place');
+  if (inp) inp.value = place;
+  startPlay();
 }
 function coachingTopic(t) {
   const l = lf.topics, j = l.indexOf(t);
@@ -2232,14 +2585,18 @@ function saveCoachingForm() {
   }
   const row = {id: f.id, held_on: /^\d{4}-\d{2}-\d{2}$/.test(f.held_on) ? f.held_on : todayISO(), coach: clip(f.coach, 80), place: clip(f.place, 120),
     topics: f.topics, cues, homework: clip(f.homework, 280), target: clip(f.target, 280), feel: f.feel || null, note: clip(f.note, 500),
-    pr_tries: old ? old.pr_tries || 0 : 0, created_at: old ? old.created_at : new Date().toISOString(), dirty: true};
+    pr_tries: old ? old.pr_tries || 0 : 0, created_at: old ? old.created_at : new Date().toISOString(),
+    racket_ids: (f.racket_ids || []).filter(id => racketById(id)), dirty: true};
+  if (row.racket_ids.length) rememberRackets(row.racket_ids);
   coachings = coachings.filter(l => l.id !== f.id); coachings.unshift(row); saveCoachings();
   try { if (row.coach) localStorage.setItem('10nis-last-coach', row.coach); } catch (e) {}
   if (!f.editing) track('les_save', {topics: row.topics.length, cues: cues.length, pr: !!row.homework});
   lf = null;
+  buzz(60);
   page = {kind: 'coachingdetail', slug: row.id};
   history.replaceState(null, '', pagePath());
   render(); window.scrollTo(0, 0); toast('Tersimpan');
+  celebrateIfEarned(canState({withoutCoaching: row.id}), canState());
 }
 function viewCoachingDetail() {
   const l = coachingById(page.slug);
@@ -2319,6 +2676,18 @@ const typeLabel = r => {
   return a && b && a !== b ? `Hybrid (${STRING_TYPE[a]} / ${STRING_TYPE[b]})` : STRING_TYPE[a] || '';
 };
 const racketById = id => id && rackets.find(r => r.id === id) || null;
+// The rackets used in a session or a coaching note (0.15: several; older sessions have one racket_id).
+const usedRackets = x => (x.racket_ids && x.racket_ids.length ? x.racket_ids : x.racket_id ? [x.racket_id] : []).filter(id => racketById(id));
+// The rackets picked last time, still in the bag; with only one racket, that one.
+function lastRackets() {
+  const ids = readJSON('10nis-last-rackets', []).filter(id => racketById(id));
+  return ids.length ? ids : rackets.length === 1 ? [rackets[0].id] : [];
+}
+const rememberRackets = ids => { try { localStorage.setItem('10nis-last-rackets', JSON.stringify(ids)); } catch (e) {} };
+// Toggle chips for picking rackets: `attr` is the data attribute the caller listens for.
+const racketChips = (sel, attr) => `<div class="chips">${rackets.map(r => `<button class="tagchip ${sel.includes(r.id) ? 'on' : ''}" ${attr}="${r.id}">${esc(racketName(r))}</button>`).join('')}</div>`;
+const toggleId = (list, id) => { const j = list.indexOf(id); if (j >= 0) list.splice(j, 1); else if (list.length < 5) list.push(id); };
+const dayOf = iso => new Date(iso).toLocaleDateString('sv');
 const racketName = r => r.nickname || r.name;
 const fmtNum = n => String(Math.round(n * 10) / 10).replace('.', ',');
 const stringText = r => r.string_name ? r.string_name + (r.cross_name && r.cross_name !== r.string_name ? ` / ${r.cross_name}` : '') : '';
@@ -2330,12 +2699,21 @@ const agoText = days => days < 1 ? 'hari ini' : days < 7 ? `${days} hari lalu` :
 const GEAR_WK = [2, 4, 6, 8, 12];
 const gearHrs = () => { const v = +readJSON('10nis-gear-wk', 4); return GEAR_WK.includes(v) ? v : 4; };
 function setGearHrs(v) { try { localStorage.setItem('10nis-gear-wk', JSON.stringify(v)); } catch (e) {} render(); }
+// This racket's share of the play since it was strung: each session or coaching note that names rackets counts
+// once, split evenly between its rackets. Sessions without rackets are left out. Nothing named yet: all of it.
+function racketShare(r) {
+  let mine = 0, all = 0;
+  const add = (ids, day) => { if (!ids.length || day < r.strung_on) return; all++; if (ids.includes(r.id)) mine += 1 / ids.length; };
+  diary.forEach(p => { if (p.ended_at) add(usedRackets(p), dayOf(p.started_at)); });
+  coachings.forEach(l => add(usedRackets(l), l.held_on));
+  return {share: all ? mine / all : 1, sessions: all};
+}
 function wearOf(r) {
   if (!r.strung_on) return null;
-  const since = new Date(r.strung_on + 'T00:00:00');
-  const days = Math.max(0, Math.floor((Date.now() - since) / 864e5)), life = lifeOf(r), hrs = Math.round(days / 7 * gearHrs());
+  const since = new Date(r.strung_on + 'T00:00:00'), sh = racketShare(r);
+  const days = Math.max(0, Math.floor((Date.now() - since) / 864e5)), life = lifeOf(r), hrs = Math.round(days / 7 * gearHrs() * sh.share);
   const pct = Math.max(hrs / life.h, days / 7 / life.w);
-  return {hrs, days, life, pct, level: pct >= 1 ? 'red' : pct >= .8 ? 'amber' : 'ok'};
+  return {hrs, days, life, pct, share: sh.share, sessions: sh.sessions, level: pct >= 1 ? 'red' : pct >= .8 ? 'amber' : 'ok'};
 }
 function wearBlock(r, withBtn) {
   const w = wearOf(r);
@@ -2344,7 +2722,8 @@ function wearBlock(r, withBtn) {
   const tip = w.level === 'red' ? 'Bola terasa liar atau spin berkurang? Itu tanda senar perlu diganti.'
     : w.level === 'amber' ? 'Mulai rencanakan pasang senar baru.' : '';
   return `<div class="wear ${w.level}"><i style="width:${Math.max(3, Math.min(100, Math.round(w.pct * 100)))}%"></i></div>
-    <p class="wearline"><b>${msg}</b><span>~${fmtNum(w.hrs)} / ${w.life.h} jam main · dipasang ${esc(shortDay(r.strung_on))} (${agoText(w.days)})</span>${tip ? `<span class="wtip">${tip}</span>` : ''}</p>
+    <p class="wearline"><b>${msg}</b><span>~${fmtNum(w.hrs)} / ${w.life.h} jam main · dipasang ${esc(shortDay(r.strung_on))} (${agoText(w.days)})</span>
+    ${w.sessions && w.share < 1 ? `<span style="display:block">Dipakai di ${Math.round(w.share * 100)}% sesi sejak pasang senar</span>` : ''}${tip ? `<span class="wtip">${tip}</span>` : ''}</p>
     ${withBtn && w.level === 'red' ? `<button class="btn sm primary" onclick="event.stopPropagation(); goPage('gearstring', '${r.id}')">${ic('racket')}Pasang senar baru</button>` : ''}`;
 }
 
@@ -2563,7 +2942,7 @@ function deleteRacket(id) {
 const TAB_PATH = {players: '/mabar/pemain', rounds: '/mabar/ronde', standings: '/mabar/klasemen', results: '/mabar/hasil',
   join: '/mabar/gabung', account: '/saya'};
 const PATH_TAB = Object.fromEntries(Object.entries(TAB_PATH).map(([t, p]) => [p, t]));
-let page = null;   // null: the mixer tabs (Mabar, Saya). Else {kind: beranda | mulai | catat | ringkasan | coaching | coachingdetail | gear | geardetail | gearform | gearstring | latihan | 404, slug}
+let page = null;   // null: the mixer tabs (Mabar, Saya). Else {kind: beranda | mulai | rak | catat | ringkasan | coaching | coachingdetail | gear | geardetail | gearform | gearstring | latihan | 404, slug}
 const MABAR_TABS = ['players', 'rounds', 'standings', 'results', 'join'];
 function route() {
   const path = location.pathname.replace(/\/+$/, '') || '/';
@@ -2578,6 +2957,7 @@ function route() {
     : gr && !(gr[1] === 'baru' && gr[2]) ? (!gr[1] ? {kind: 'gear'} : gr[1] === 'baru' ? {kind: 'gearform'}
       : {kind: {ubah: 'gearform', senar: 'gearstring'}[gr[2]] || 'geardetail', slug: gr[1]})
     : path === '/mulai' ? {kind: 'mulai'}
+    : path === '/rak' ? {kind: 'rak'}
     // First visit, nothing on this phone: onboarding. Someone following a game PIN goes straight to it.
     : path === '/' ? (followFresh() ? null : FIRST_VISIT && !onboard && !diary.length ? {kind: 'mulai'} : {kind: 'beranda'})
     : {kind: '404'};
@@ -2586,7 +2966,7 @@ function route() {
   if (S.tab === 'results' && !S.last) S.tab = 'standings';
 }
 const pagePath = () => !page ? TAB_PATH[S.tab] || '/mabar/pemain'
-  : {beranda: '/', mulai: '/mulai', catat: '/catat', ringkasan: '/catat/' + page.slug,
+  : {beranda: '/', mulai: '/mulai', rak: '/rak', catat: '/catat', ringkasan: '/catat/' + page.slug,
      latihan: '/latihan' + (page.slug ? '/' + page.slug : ''), coaching: '/coaching' + (page.slug ? `/${page.slug}/ubah` : ''),
      coachingdetail: '/coaching/' + page.slug, gear: '/gear', geardetail: '/gear/' + page.slug,
      gearform: page.slug ? `/gear/${page.slug}/ubah` : '/gear/baru', gearstring: `/gear/${page.slug}/senar`}[page.kind] || location.pathname;
@@ -2597,7 +2977,7 @@ function goNav(n) {
   else if (n === 'beranda' && (!onboard || !onboard.done) && !diary.length) { ob = null; goPage('mulai'); }
   else goPage(n);
 }
-const navNow = () => claimView ? '' : page ? ({mulai: 'beranda', ringkasan: 'catat', coaching: 'beranda', coachingdetail: 'beranda', geardetail: 'gear', gearform: 'gear', gearstring: 'gear', latihan: '', '404': ''}[page.kind] ?? page.kind)
+const navNow = () => claimView ? '' : page ? ({mulai: 'beranda', rak: 'beranda', ringkasan: 'catat', coaching: 'beranda', coachingdetail: 'beranda', geardetail: 'gear', gearform: 'gear', gearstring: 'gear', latihan: '', '404': ''}[page.kind] ?? page.kind)
   : S.tab === 'account' ? 'saya' : 'mabar';
 function goPage(kind, slug = null) {
   if (claimView) leaveClaim();
@@ -2666,7 +3046,13 @@ async function updateNow() {
   try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
   location.reload();
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkVersion(); autoCloseIdle(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  checkVersion(); autoCloseIdle();
+  // Back to the front: pick up what changed in the Android app or on another phone. At most once a minute.
+  if (user && page && Date.now() - (refreshDiary.at || 0) > 6e4) refreshDiary();
+});
+function refreshDiary() { refreshDiary.at = Date.now(); loadPlays(); loadPlayRatings(); }
 setTimeout(autoCloseIdle, 1500);
 window.addEventListener('online', checkVersion);
 setTimeout(checkVersion, 4000);
@@ -4263,7 +4649,7 @@ if (sb) sb.auth.onAuthStateChange((event, session) => {
   // Defer: Supabase calls made inside this callback can deadlock the auth lock.
   if (user && !user.is_anonymous) setTimeout(finishGuestMerge);
   if (user && (was === user.id && wasAnon && !user.is_anonymous || event === 'USER_UPDATED')) setTimeout(() => { me = null; render(); });
-  if ((user && user.id) !== was) { sessionLog = null; ratingsByPid = {}; me = null; myMatches = null; allMatches = false; claimData = null; codeData = undefined; setTimeout(() => { render(); queueSync(); queuePlaySync(); loadPlays(); playRatings = null; loadRatings(); if (follow.pin) loadGame(true); }); }
+  if ((user && user.id) !== was) { sessionLog = null; ratingsByPid = {}; me = null; myMatches = null; allMatches = false; claimData = null; codeData = undefined; setTimeout(() => { render(); queueSync(); queuePlaySync(); loadPlays(); playRatings = null; levelWeek = null; loadRatings(); if (follow.pin) loadGame(true); }); }
 });
 
 function render() {
@@ -4280,8 +4666,8 @@ function render() {
   if (page) {
     document.body.classList.remove('player-mode');
     const op = openPlay();
-    document.getElementById('status').innerHTML = op && page.kind !== 'catat' ? `<i></i>Lagi main · ${(r => `${r.w} menang, ${r.l} kalah`)(wl(op.games))}` : '';
-    document.getElementById('view').innerHTML = (page.kind === 'beranda' ? closedNote(true) : '') + {beranda: viewBeranda, mulai: viewMulai, catat: viewCatat, ringkasan: viewRingkasan, latihan: viewLatihan, coaching: viewCoaching, coachingdetail: viewCoachingDetail,
+    document.getElementById('status').innerHTML = op && page.kind !== 'catat' ? `<i></i>Lagi main · ${wlText(wl(op.games))}` : '';
+    document.getElementById('view').innerHTML = (page.kind === 'beranda' ? closedNote(true) : '') + {beranda: viewBeranda, mulai: viewMulai, rak: viewRak, catat: viewCatat, ringkasan: viewRingkasan, latihan: viewLatihan, coaching: viewCoaching, coachingdetail: viewCoachingDetail,
       gear: viewGear, geardetail: viewGearDetail, gearform: viewGearForm, gearstring: viewGearForm}[page.kind]?.() ?? view404();
     if (page.kind === 'ringkasan') drawPlayPreview();
     document.getElementById('dock').innerHTML = page.kind === 'catat' && op ? `<div class="dock"><div class="in">
