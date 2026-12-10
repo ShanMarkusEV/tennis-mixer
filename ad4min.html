@@ -9,146 +9,204 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script>try { const t = localStorage.getItem('adm-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async onload="window.mountGoogle && mountGoogle()"></script>
 <style>
+/* Calm, neutral admin look (shadcn-style): light gray page, white cards with thin borders, one accent per meaning. */
 :root{
-  --bg:#e9eef5;--surface:#fff;--surface-2:#eef2f8;--text:#0a1633;--muted:#56627d;--faint:#97a2b8;
-  --line:rgba(10,22,51,.1);--edge:#0a1633;--hard:#0a1633;--lime:#c6ef3a;--green:#0e8a4a;--warn:#d9481c;
-  --bar:#2459d8;--board:#0a1633;--font:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bg:#f7f7f8;--surface:#fff;--surface-2:#f4f4f5;--text:#09090b;--muted:#71717a;--faint:#a1a1aa;
+  --line:#e4e4e7;--edge:#e4e4e7;--ring:#a1a1aa;--primary:#18181b;--primary-fg:#fafafa;--lime:#c6ef3a;
+  --green:#16a34a;--warn:#dc2626;--amber:#d97706;--bar:#2563eb;--bar-2:#93c5fd;--board:#18181b;
+  --shadow:0 1px 2px rgba(0,0,0,.05);--font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#09090b;--surface:#111113;--surface-2:#1c1c20;--text:#fafafa;--muted:#a1a1aa;--faint:#52525b;
+  --line:#27272a;--edge:#27272a;--ring:#52525b;--primary:#fafafa;--primary-fg:#18181b;
+  --green:#22c55e;--warn:#f87171;--amber:#fbbf24;--bar:#60a5fa;--bar-2:#1e3a8a;--board:#18181b;--shadow:none;color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){
-  :root{--bg:#060b19;--surface:#0e1630;--surface-2:#16203f;--text:#eef2ff;--muted:#94a0bf;--faint:#56628a;
-    --line:rgba(255,255,255,.08);--edge:#2b3a68;--hard:#000;--green:#4ade80;--warn:#ff7a45;--bar:#5b8cff;--board:#060b19}
+  :root:not([data-theme=light]){
+    --bg:#09090b;--surface:#111113;--surface-2:#1c1c20;--text:#fafafa;--muted:#a1a1aa;--faint:#52525b;
+    --line:#27272a;--edge:#27272a;--ring:#52525b;--primary:#fafafa;--primary-fg:#18181b;
+    --green:#22c55e;--warn:#f87171;--amber:#fbbf24;--bar:#60a5fa;--bar-2:#1e3a8a;--board:#18181b;--shadow:none;color-scheme:dark;
+  }
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:14.5px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
 button,input,select,textarea{font:inherit;color:inherit}
-a{color:var(--bar)}
-.top{position:sticky;top:0;z-index:5;background:var(--board);color:#fff;border-bottom:2px solid var(--edge)}
-.top .in{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
-.wm{font-family:"Plus Jakarta Sans",var(--font);font-weight:800;letter-spacing:-.045em;line-height:1;display:inline-flex;align-items:baseline;font-size:22px;color:#fff;text-decoration:none}
+a{color:var(--bar);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+
+/* layout: sidebar on wide screens, a top bar with scrolling tabs on phones */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.shell.bare{grid-template-columns:minmax(0,1fr)}.shell.bare .side{display:none}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--surface);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;align-items:center;gap:8px;padding:4px 8px 14px}
+.wm{font-family:"Plus Jakarta Sans",var(--font);font-weight:800;letter-spacing:-.045em;line-height:1;display:inline-flex;align-items:baseline;font-size:21px;color:var(--text);text-decoration:none}
+.wm:hover{text-decoration:none}
 .wm svg{width:.7em;height:.7em;margin:0 .05em 0 .04em;transform:translateY(.02em)}
-.badge{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:var(--lime);color:#0a1633;padding:3px 8px;border-radius:7px}
-.who{margin-left:auto;font-size:12.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
-h1{margin:0 0 6px;font-size:40px;font-weight:900;font-stretch:72%;font-style:italic;text-transform:uppercase;line-height:.95}
-h2{margin:26px 0 10px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.sub{margin:0 0 18px;color:var(--muted);font-weight:600}
-.card{background:var(--surface);border:2px solid var(--edge);border-radius:16px;padding:16px;box-shadow:3px 3px 0 var(--hard);margin-bottom:12px}
+.badge{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:var(--surface-2);color:var(--muted);border:1px solid var(--line);padding:2px 7px;border-radius:999px}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav button,.nav a{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:7px;padding:7px 10px;font-weight:500;color:var(--muted);cursor:pointer;font-size:13.5px}
+.nav button:hover,.nav a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
+.nav button.on{background:var(--surface-2);color:var(--text);font-weight:600}
+.nav .n{margin-left:auto;font-size:11px;font-weight:600;background:var(--warn);color:#fff;border-radius:999px;padding:0 6px;line-height:18px}
+.nav .sub{padding-left:26px;font-size:12.5px;padding-top:4px;padding-bottom:4px}
+.navlabel{font-size:11px;font-weight:600;color:var(--faint);padding:14px 10px 4px;letter-spacing:.02em}
+.side .foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.me{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px}
+.topbar h1{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.topbar .sp{flex:1}
+.mainwrap{min-width:0}
+.mnav{display:none}.btn.mobonly{display:none}
+main{max-width:1180px;margin:0 auto;padding:20px 24px 80px}
+@media (max-width: 900px){
+  .shell{grid-template-columns:minmax(0,1fr)}.side{display:none}
+  .topbar .in{padding:10px 14px;flex-wrap:wrap}
+  .mnav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;width:100%;margin:0 -2px}
+  .mnav button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-weight:500;font-size:13px;cursor:pointer;color:var(--muted)}
+  .mnav button.on{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+  .mnav .n{margin-left:5px;font-size:10.5px;background:var(--warn);color:#fff;border-radius:999px;padding:0 5px}
+  main{padding:16px 14px 60px}
+  .btn.mobonly{display:inline-flex}
+}
+h1{margin:0 0 6px;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+h2{margin:28px 0 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.sub{margin:0 0 18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:12px}
+.card h3{margin:0;font-size:14px;font-weight:600}
 .muted{color:var(--muted)}
 .small{font-size:12.5px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1;min-width:0}
-.btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;border:2px solid var(--edge);background:var(--surface);border-radius:10px;padding:7px 12px;
-  font-weight:800;font-size:13px;cursor:pointer;box-shadow:2px 2px 0 var(--hard);white-space:nowrap}
-.btn:active{transform:translate(2px,2px);box-shadow:none}
-.btn.primary{background:var(--lime);color:#0a1633}
+.btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;
+  font-weight:500;font-size:13px;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap;line-height:1.4;color:var(--text)}
+.btn:hover{background:var(--surface-2);text-decoration:none}
+.btn.primary{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+.btn.primary:hover{opacity:.9}
 .btn.danger{color:var(--warn)}
-.btn.ghost{box-shadow:none;border-color:var(--line)}
+.btn.ghost{box-shadow:none;border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.sm{padding:3px 9px;font-size:12px;border-radius:7px}
 .btn:disabled{opacity:.5}
-input.in,select.in,textarea.in{border:2px solid var(--edge);background:var(--surface-2);border-radius:10px;padding:8px 11px;outline:none;min-width:0}
-input.code{font-size:34px;font-weight:900;font-stretch:72%;letter-spacing:.3em;text-align:center;width:100%;padding:12px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px;scrollbar-width:none}
-.tabs button{flex:none;border:2px solid var(--edge);background:var(--surface);border-radius:999px;padding:6px 13px;font-weight:800;font-size:13px;cursor:pointer}
-.tabs button.on{background:var(--text);color:var(--bg)}
-.tabs button .n{margin-left:6px;font-size:11px;background:var(--warn);color:#fff;border-radius:999px;padding:1px 6px}
+input.in,select.in,textarea.in{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 11px;outline:none;min-width:0;box-shadow:var(--shadow)}
+input.in:focus,select.in:focus{border-color:var(--ring)}
+input.code{font-size:30px;font-weight:600;letter-spacing:.3em;text-align:center;width:100%;padding:12px}
+/* segmented switch */
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:12.5px;font-weight:500;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 /* stat tiles */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tile{background:var(--surface);border:2px solid var(--edge);border-radius:14px;padding:12px 14px;box-shadow:3px 3px 0 var(--hard)}
-.tile .k{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.tile .v{font-size:40px;font-weight:900;font-stretch:72%;line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
-.tile .s{font-size:12px;color:var(--muted);font-weight:600}
-/* Fase 1 gate: progress against each target */
-.gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-.fgate{background:var(--surface);border:2px solid var(--edge);border-radius:14px;padding:12px 14px;box-shadow:3px 3px 0 var(--hard)}
-.fgate .k{font-size:12.5px;font-weight:700;color:var(--text);min-height:32px}
-.fgate .v{display:flex;align-items:baseline;gap:8px;margin:6px 0 8px}.fgate .v b{font-size:30px;font-weight:900;font-stretch:72%;font-variant-numeric:tabular-nums}
-.fgate .v span{font-size:12px;color:var(--muted);font-weight:700}
-.fgate .bar2{height:10px;border-radius:999px;background:var(--surface-2);border:1.5px solid var(--edge);overflow:hidden}
-.fgate .bar2 i{display:block;height:100%;background:var(--warn)}.fgate.ok .bar2 i{background:var(--green)}
-.fgate .st{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-top:6px;color:var(--warn)}.fgate.ok .st{color:var(--green)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.tile .k{font-size:12.5px;font-weight:500;color:var(--muted)}
+.tile .v{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--muted)}
+/* Fase 1 gates: value, target, progress and the weekly trend */
+.gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.fgate{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.fgate .k{font-size:12.5px;font-weight:500;color:var(--muted);min-height:36px}
+.fgate .v{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}.fgate .v b{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fgate .v span{font-size:12px;color:var(--muted)}
+.fgate .bar2{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.fgate .bar2 i{display:block;height:100%;background:var(--amber);border-radius:999px}.fgate.ok .bar2 i{background:var(--green)}
+.fgate .st{font-size:12px;font-weight:500;margin-top:8px;color:var(--amber)}.fgate.ok .st{color:var(--green)}
+.fgate .cv{margin-top:10px}
 /* funnel and tag lists: one horizontal bar per row */
 .hbars{display:grid;gap:8px}
-.hbar{display:grid;grid-template-columns:minmax(0,11em) 1fr auto;align-items:center;gap:10px;font-size:13px;font-weight:700}
-.hbar .t{height:14px;border-radius:999px;background:var(--surface-2);overflow:hidden}.hbar .t i{display:block;height:100%;background:var(--text);border-radius:999px}
+.hbar{display:grid;grid-template-columns:minmax(0,11em) 1fr auto;align-items:center;gap:10px;font-size:13px}
+.hbar .t{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}.hbar .t i{display:block;height:100%;background:var(--bar);border-radius:999px}
 .hbar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
-.two .card{margin:0}.two .card h3{margin:0;font-size:14px;font-weight:800}.two .card .tot{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 12px}
-/* charts */
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.chart h3{margin:0;font-size:14px;font-weight:800}
-.chart .tot{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 6px}
-.chart svg{display:block;width:100%;height:150px;overflow:visible}
-.chart .bar{fill:var(--bar)}
-.chart .hit{fill:transparent;cursor:pointer}
-.chart .hit:hover + .bar,.chart .bar.on{fill:var(--text)}
-.chart .axis{stroke:var(--line);stroke-width:1}
-.chart text{fill:var(--muted);font-size:10px;font-weight:600}
-/* dashboard v2 */
-.decide{display:flex;gap:18px;flex-wrap:wrap}.decide .grow{min-width:220px}
-.decide .k{margin:0;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.decide .big{margin:4px 0;font-size:18px;font-weight:700;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.decide .big b{font-size:44px;font-weight:900;font-stretch:72%;line-height:1;font-variant-numeric:tabular-nums}
-.delta{font-size:12.5px;font-weight:800;color:var(--muted)}.delta.up{color:var(--green)}.delta.down{color:var(--warn)}
-.h3{margin:18px 0 8px;font-size:14px;font-weight:800}
-h2.sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:34px 0 12px;padding-top:14px;border-top:2px solid var(--edge);
-  font-size:24px;font-weight:900;font-stretch:72%;font-style:italic;letter-spacing:0;line-height:1;scroll-margin-top:64px}
-h2.sec span{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--lime);color:#0a1633;font-size:16px;font-style:normal;border:2px solid var(--edge)}
-h2.sec small{font-size:12px;font-weight:600;font-style:normal;font-stretch:100%;text-transform:none;color:var(--muted)}
-.tile.sum{text-align:left;cursor:pointer;font:inherit;color:inherit}.tile.sum:active{transform:translate(3px,3px);box-shadow:none}
-.tile.sum .k{color:var(--text)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.two .card{margin:0}.two .card .tot,.chart .tot{font-size:12px;color:var(--muted);margin:2px 0 12px}
+/* charts (Chart.js) */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.charts .card{margin:0}
+.cv{position:relative;width:100%}
+.delta{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}.delta.up{color:var(--green)}.delta.down{color:var(--warn)}
+.h3{margin:22px 0 10px;font-size:14px;font-weight:600}
+h2.sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:36px 0 14px;padding-top:20px;border-top:1px solid var(--line);
+  font-size:18px;font-weight:600;color:var(--text);letter-spacing:-.01em;scroll-margin-top:70px}
+h2.sec span{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:600}
+h2.sec small{font-size:12.5px;font-weight:400;color:var(--muted)}
+h2.sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.tile.sum{text-align:left;cursor:pointer;font:inherit;color:inherit}.tile.sum:hover{border-color:var(--ring)}
 .sums{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .note{margin:8px 2px 10px}
 .zero{color:var(--faint)}
 .hbar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cohort td{white-space:nowrap}.cohort td.na{color:var(--faint)}.cohort small{color:var(--muted)}
-.heat{display:inline-block;min-width:44px;text-align:center;padding:2px 6px;border-radius:6px;font-weight:800;
-  background:color-mix(in srgb, var(--green) calc(var(--p) * .55%), var(--surface-2))}
-.hbar small{font-weight:600}
+.heat{display:inline-block;min-width:44px;text-align:center;padding:1px 6px;border-radius:6px;font-weight:600;
+  background:color-mix(in srgb, var(--green) calc(var(--p) * .45%), var(--surface-2))}
+.hbar small{font-weight:400}
 .tech summary{font-size:13px}
-.tip{position:fixed;z-index:30;pointer-events:none;background:var(--board);color:#fff;border:2px solid var(--lime);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;display:none;white-space:nowrap}
+/* weekly review */
+.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.rv > div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.rv .k{font-size:12px;color:var(--muted);font-weight:500}
+.rv .v{font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.rv .s{font-size:12px;color:var(--muted)}
+.head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.head .grow{min-width:220px}
+.head p{margin:2px 0 0}
+.filterbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--green)}.pill.warn{color:var(--amber)}
 /* lists */
 .list{display:flex;flex-direction:column;gap:8px}
-.item{background:var(--surface);border:2px solid var(--edge);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;box-shadow:var(--shadow)}
 .item .main{flex:1;min-width:220px}
-.item b{font-weight:800;overflow-wrap:anywhere}
-.item .meta{color:var(--muted);font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
+.item b{font-weight:600;overflow-wrap:anywhere}
+.item .meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
 .item .acts{display:flex;gap:6px;flex-wrap:wrap}
-.tag{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1.5px solid var(--edge);margin-left:6px;vertical-align:1px}
-.tag.lime{background:var(--lime);color:#0a1633}
-.tag.warn{color:var(--warn)}
-.who{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-.who button{flex:1;min-width:110px;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--edge);background:var(--surface-2);color:inherit;font:inherit;cursor:pointer}
-.who button b{display:block;font-size:24px;font-weight:900;line-height:1.1}.who button small{color:var(--muted);font-weight:600}
-.who button.on{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
-.av{width:36px;height:36px;border-radius:50%;flex:none;background:var(--surface-2);border:2px solid var(--edge);object-fit:cover;display:grid;place-items:center;font-weight:800;font-size:12px}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:0 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:1px;line-height:18px}
+.tag.lime{background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green);border-color:color-mix(in srgb,var(--green) 30%,var(--line))}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,var(--line))}
+.who{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.who button{flex:1;min-width:120px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;cursor:pointer;box-shadow:var(--shadow)}
+.who button b{display:block;font-size:22px;font-weight:600;line-height:1.2}.who button small{color:var(--muted)}
+.who button.on{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.av{width:34px;height:34px;border-radius:50%;flex:none;background:var(--surface-2);border:1px solid var(--line);object-fit:cover;display:grid;place-items:center;font-weight:600;font-size:12px;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;font-weight:500;color:var(--muted);background:var(--surface-2)}
+th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
+td.num,th.num{text-align:right}
 .scroll{overflow-x:auto}
-pre{white-space:pre-wrap;word-break:break-word;background:var(--surface-2);border-radius:10px;padding:10px;font-size:12px;margin:8px 0 0}
-details summary{cursor:pointer;font-weight:700}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--surface-2);border-radius:8px;padding:10px;font-size:12px;margin:8px 0 0}
+details summary{cursor:pointer;font-weight:500}
 .center{text-align:center}
-.gate{max-width:420px;margin:40px auto}
-.qrbox{background:#fff;border-radius:12px;padding:8px;width:200px;margin:12px auto;border:2px solid var(--edge)}
+.gate{max-width:420px;margin:60px auto}
+.qrbox{background:#fff;border-radius:12px;padding:8px;width:200px;margin:12px auto;border:1px solid var(--line)}
 .qrbox img{display:block;width:100%}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--board);color:#fff;border:2px solid var(--lime);padding:10px 16px;border-radius:12px;font-weight:700;
-  opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:calc(100% - 32px);text-align:center}
+.hint{border-color:color-mix(in srgb,var(--amber) 40%,var(--line));color:var(--muted)}
+code{font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--primary);color:var(--primary-fg);padding:10px 16px;border-radius:10px;font-weight:500;
+  opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.15)}
 .toast.show{opacity:1}
 </style>
 </head>
 <body>
-<div class="top"><div class="in">
-  <a class="wm" href="/" aria-label="10nis">1<svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="tb"><circle cx="50" cy="50" r="48"/></clipPath><circle cx="50" cy="50" r="48" fill="#c6ef3a"/><path clip-path="url(#tb)" d="M12 14c28 20 28 52 0 72M88 14c-28 20-28 52 0 72" fill="none" stroke="#fff" stroke-width="7"/></svg>nis</a>
-  <span class="badge">Admin</span>
-  <span class="who" id="who"></span>
-  <button class="btn ghost" id="out" style="display:none;color:#fff;background:transparent;border-color:rgba(255,255,255,.35)" onclick="signOut()">Sign out</button>
-</div></div>
-<main id="view"><p class="muted">Loading…</p></main>
-<div class="tip" id="tip"></div>
+<div class="shell bare" id="shell">
+  <aside class="side">
+    <div class="brand"><a class="wm" href="/" aria-label="10nis">1<svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="tb"><circle cx="50" cy="50" r="48"/></clipPath><circle cx="50" cy="50" r="48" fill="#c6ef3a"/><path clip-path="url(#tb)" d="M12 14c28 20 28 52 0 72M88 14c-28 20-28 52 0 72" fill="none" stroke="#fff" stroke-width="7"/></svg>nis</a>
+      <span class="badge">Admin</span></div>
+    <nav class="nav" id="nav" aria-label="Admin"></nav>
+    <div class="foot"><span class="me" id="who"></span>
+      <div class="row"><button class="btn sm" id="out" style="display:none" onclick="signOut()">Sign out</button></div></div>
+  </aside>
+  <div class="mainwrap">
+    <header class="topbar" id="topbar" hidden><div class="in"><h1 id="title"></h1><span class="sp"></span><span id="topx"></span>
+      <nav class="mnav" id="mnav" aria-label="Admin"></nav></div></header>
+    <main id="view"><p class="muted">Loading…</p></main>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 // 10nis admin console. The page only shows things; the database decides who may see or change anything:
@@ -171,6 +229,8 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('sh
 let user = null, gate = 'loading', gateMsg = '', enrolling = null, tab = 'overview', stats = null, lists = {}, query = {}, busy = false;
 // Users tab: which users to list (all, Google accounts or guests) and how many there are of each.
 let userWho = 'all', userCounts = null;
+// "Minggu ini": count only other players (accounts and phones on the exclude list are left out). Remembered in this browser.
+let othersOnly = localStorage.getItem('adm-others') !== '0', weekly = null, weeklyErr = null;
 
 // ---------- sign-in: Google, then the authenticator code ----------
 async function check() {
@@ -234,15 +294,47 @@ async function signOut() { await sb.auth.signOut({scope: 'local'}); user = null;
 async function load() {
   if (tab === 'overview') {
     const [{data, error}, br, pl, tr, ov] = await Promise.all([sb.rpc('admin_stats'), sb.rpc('admin_browsers', {days: 30}), sb.rpc('admin_play_stats'),
-      sb.rpc('admin_traction'), sb.rpc('admin_overview'), loadCatalog()]);
+      sb.rpc('admin_traction'), sb.rpc('admin_overview'), loadWeekly(false), loadCatalog()]);
     if (error) return fail(error);
     stats = {...data, browsers: br.error ? null : br.data, play: pl.error ? null : pl.data, traction: tr.error ? null : tr.data,
       over: ov.error ? null : ov.data}; render();
-  } else if (tab !== 'tools') {
+  } else if (tab === 'tools') {
+    await loadWeekly();
+  } else {
     if (tab === 'users') sb.rpc('admin_user_counts').then(({data, error}) => { if (!error) { userCounts = data; render(); } });
     await loadList(tab, true);
   }
 }
+// The Sunday check, the gate trend and the nudge list (admin_weekly), with or without the excluded accounts and phones.
+async function loadWeekly(draw = true) {
+  const {data, error} = await sb.rpc('admin_weekly', {others_only: othersOnly});
+  weekly = error ? null : data;
+  weeklyErr = error ? (/admin_weekly/.test(error.message) ? 'missing' : error.message) : null;
+  if (draw) render();
+}
+function setOthers(v) { othersOnly = v; localStorage.setItem('adm-others', v ? '1' : '0'); loadWeekly(); }
+// Leave an account or phone out of (or put it back into) the "other players only" numbers.
+async function exclude(kind, id, label, add = true) {
+  const {error} = await sb.rpc('admin_exclude_set', {kind, id, label: label || null, add});
+  if (error) return fail(error);
+  toast(add ? 'Tidak dihitung lagi' : 'Dihitung lagi'); loadWeekly();
+}
+function excludeThisBrowser() {
+  let d = null; try { d = localStorage.getItem('10nis-device'); } catch (e) {}
+  if (!/^[0-9a-f]{16}$/.test(d || '')) { toast('Browser ini belum pernah membuka 10nis'); return; }
+  exclude('device', d, 'Browser ini (' + navigator.platform + ')');
+}
+async function copyNudge(name) {
+  const first = String(name || '').trim().split(/\s+/)[0];
+  const msg = `Halo${first ? ' ' + first : ''}! Makasih udah coba catat main di 10nis. Minggu ini main lagi? Catat lagi di 10nis.win ya, biar kelihatan perkembangan mainnya di Beranda.`;
+  try { await navigator.clipboard.writeText(msg); toast('Pesan disalin, tinggal tempel di WA'); } catch (e) { prompt('Salin pesan ini', msg); }
+}
+function toggleTheme() {
+  const t = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; try { localStorage.setItem('adm-theme', t); } catch (e) {}
+  render();
+}
+
 // Racket and string brands, from the app's catalog (id -> brand). Without it, a brand is the first word of the name.
 let catalog = {}, catalogDone = false;
 async function loadCatalog() {
@@ -337,34 +429,30 @@ async function purge() {
   if (n != null) toast(`${fmt(n)} events removed`);
 }
 
-// ---------- charts: one measure per chart, a bar per day, hover/tap for the value ----------
-function barChart(title, rows, key) {
-  const W = 300, H = 120, max = Math.max(1, ...rows.map(r => r[key])), bw = W / rows.length;
-  const total = rows.reduce((t, r) => t + r[key], 0);
-  const bars = rows.map((r, i) => {
-    const h = r[key] ? Math.max(2, r[key] / max * H) : 0, x = i * bw + 1, w = bw - 2, y = H - h;
-    const label = `${day(r.day)}: ${fmt(r[key])} ${title.toLowerCase()}`;
-    return `<rect class="hit" x="${i * bw}" y="0" width="${bw}" height="${H}" data-tip="${esc(label)}"></rect>` +
-      (h ? `<path class="bar" d="M${x},${H} v${-(h - Math.min(4, h))} q0,-${Math.min(4, h)} ${Math.min(4, w / 2)},-${Math.min(4, h)} h${w - 2 * Math.min(4, w / 2)} q${Math.min(4, w / 2)},0 ${Math.min(4, w / 2)},${Math.min(4, h)} v${h - Math.min(4, h)} z"></path>` : '<path class="bar"></path>');
-  }).join('');
-  return `<div class="card chart"><h3>${esc(title)}</h3><p class="tot">${fmt(total)} dalam 30 hari · paling banyak ${fmt(max)} sehari</p>
-    <svg viewBox="0 -12 ${W} ${H + 28}" role="img" aria-label="${esc(title)} per day, last 30 days">
-      <text x="0" y="-2">${fmt(max)}</text>
-      ${bars}<line class="axis" x1="0" x2="${W}" y1="${H}" y2="${H}"></line>
-      <text x="0" y="${H + 14}">${esc(day(rows[0].day).replace(/ \d{4}$/, ''))}</text>
-      <text x="${W}" y="${H + 14}" text-anchor="end">Hari ini</text></svg></div>`;
+// ---------- charts (Chart.js): views queue a canvas, render() draws them once the HTML is in place ----------
+let charts = [], chartQ = [];
+const chartBox = (cfg, h, label) => { const id = 'cv' + chartQ.length; chartQ.push({id, cfg});
+  return `<div class="cv" style="height:${h}px"><canvas id="${id}" role="img" aria-label="${esc(label)}"></canvas></div>`; };
+function mountCharts() {
+  charts.forEach(c => c.destroy()); charts = [];
+  const q = chartQ; chartQ = [];
+  if (!window.Chart || !q.length) return;
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  Chart.defaults.font.family = v('--font'); Chart.defaults.font.size = 11; Chart.defaults.color = v('--muted');
+  Chart.defaults.borderColor = v('--line'); Chart.defaults.animation = false; Chart.defaults.maintainAspectRatio = false;
+  Object.assign(Chart.defaults.plugins.tooltip, {backgroundColor: v('--primary'), titleColor: v('--primary-fg'), bodyColor: v('--primary-fg'),
+    padding: 8, cornerRadius: 8, displayColors: false});
+  for (const {id, cfg} of q) { const el = $(id); if (el) charts.push(new Chart(el, cfg(v))); }
 }
-document.addEventListener('pointermove', e => tip(e));
-document.addEventListener('pointerdown', e => tip(e));
-function tip(e) {
-  const t = $('tip'), el = e.target.closest && e.target.closest('[data-tip]');
-  document.querySelectorAll('.bar.on').forEach(b => b.classList.remove('on'));
-  if (!el) { t.style.display = 'none'; return; }
-  if (el.nextElementSibling) el.nextElementSibling.classList.add('on');
-  t.textContent = el.dataset.tip; t.style.display = 'block';
-  const r = t.getBoundingClientRect();
-  t.style.left = Math.min(innerWidth - r.width - 8, Math.max(8, e.clientX - r.width / 2)) + 'px';
-  t.style.top = (e.clientY - r.height - 14) + 'px';
+const axes = (v, extraY = {}) => ({x: {grid: {display: false}, ticks: {maxRotation: 0, autoSkipPadding: 12}},
+  y: {beginAtZero: true, grid: {color: v('--line')}, border: {display: false}, ticks: {precision: 0, maxTicksLimit: 4}, ...extraY}});
+// One measure per chart, a bar per day for the last 30 days.
+function barChart(title, rows, key) {
+  const total = rows.reduce((t, r) => t + r[key], 0), max = Math.max(0, ...rows.map(r => r[key]));
+  return `<div class="card chart"><h3>${esc(title)}</h3><p class="tot">${fmt(total)} dalam 30 hari · paling banyak ${fmt(max)} sehari</p>
+    ${chartBox(v => ({type: 'bar', data: {labels: rows.map(r => day(r.day).replace(/ \d{4}$/, '')),
+      datasets: [{label: title, data: rows.map(r => r[key]), backgroundColor: v('--bar'), borderRadius: 3, maxBarThickness: 18}]},
+      options: {plugins: {legend: {display: false}}, scales: axes(v)}}), 150, `${title} per hari, 30 hari terakhir`)}</div>`;
 }
 
 // ---------- views ----------
@@ -386,8 +474,29 @@ const gateCard = g => {
   const ok = g.v >= g.t, w = Math.min(100, g.t ? g.v / g.t * 100 : 0);
   return `<div class="fgate ${ok ? 'ok' : ''}"><div class="k">${esc(g.k)}</div>
     <div class="v"><b>${fmt(g.v)}${g.u}</b><span>target ${fmt(g.t)}${g.u}</span></div>
-    <div class="bar2"><i style="width:${w}%"></i></div><div class="st">${ok ? 'Tercapai' : 'Belum'} · ${esc(g.s)}</div></div>`;
+    <div class="bar2"><i style="width:${w}%"></i></div><div class="st">${ok ? 'Tercapai' : 'Belum'} · ${esc(g.s)}</div>
+    ${g.trend ? gateTrend(g) : ''}</div>`;
 };
+// The gate as it stood at the end of each of the last 12 weeks, with the target as a dashed line.
+const gateTrend = g => chartBox(v => ({type: 'line',
+  data: {labels: g.trend.map(p => p.l), datasets: [
+    {label: g.k, data: g.trend.map(p => p.v), borderColor: v('--bar'), backgroundColor: v('--bar'), borderWidth: 2, pointRadius: 2, tension: .25, spanGaps: true},
+    {label: 'Target', data: g.trend.map(() => g.t), borderColor: v('--faint'), borderDash: [4, 4], borderWidth: 1, pointRadius: 0}]},
+  options: {plugins: {legend: {display: false}, tooltip: {callbacks: {
+      title: items => 'Akhir minggu ' + items[0].label,
+      label: c => `${c.dataset.label === 'Target' ? 'Target' : 'Nilai'}: ${c.parsed.y == null ? '–' : fmt(c.parsed.y) + g.u}`}}},
+    scales: axes(v, {suggestedMax: g.t * 1.2, ticks: {maxTicksLimit: 3, callback: x => x + g.u}})}}), 90, `${g.k}, per minggu`);
+// The gates from admin_weekly (respects "count only other players"), each with its weekly trend.
+function weeklyGates(W) {
+  const first = W.weeks.findIndex(w => w.finished > 0), wk = first > 0 ? W.weeks.slice(first - 1) : W.weeks;
+  const n = W.now, l = w => wkDay(w.w);
+  const series = f => wk.map(w => ({l: l(w), v: f(w)}));
+  const gs = gates({players: n.players, players_7d: n.players_7d, sessions_3plus: n.g3, finished: n.finished,
+    sessions_tagged: n.tagged, returning: n.returning, shares: n.shares});
+  const tr = [series(w => w.players), series(w => w.finished ? pct(w.g3, w.finished) : null), series(w => w.finished ? pct(w.tagged, w.finished) : null),
+    series(w => w.players ? pct(w.returning, w.players) : null), series(w => w.finished ? pct(w.shares, w.finished) : null)];
+  return gs.map((g, i) => ({...g, trend: tr[i]}));
+}
 const hbars = (rows, label) => {
   const max = Math.max(1, ...rows.map(r => r.n));
   return rows.length ? `<div class="hbars">${rows.map(r => `<div class="hbar"><span>${esc(r.l)}</span><span class="t"><i style="width:${r.n / max * 100}%"></i></span>
@@ -400,8 +509,101 @@ const SOURCE = {latihan: 'Halaman /latihan', pin: 'Link game PIN', share: 'Link 
   fb: 'Facebook', search: 'Pencarian', home: 'Ikon home screen', other: 'Situs lain', direct: 'Langsung'};
 const STYPE = {poly: 'Poly', multi: 'Multifilamen', syn: 'Synthetic gut', gut: 'Natural gut', none: 'Belum diisi'};
 
+// ---------- 0. Minggu ini: the Sunday check ----------
+const ago = d => { const n = Math.floor((Date.now() - new Date(d)) / 864e5); return n <= 0 ? 'hari ini' : n === 1 ? 'kemarin' : `${n} hari lalu`; };
+const dlt = (a, b, unit = '') => { const x = a - b; return `<span class="delta ${x > 0 ? 'up' : x < 0 ? 'down' : ''}">${x > 0 ? '▲' : x < 0 ? '▼' : '='} ${fmt(Math.abs(x))}${unit}</span>`; };
+const STEP = [['open', 'Buka 10nis'], ['onboard', 'Onboarding'], ['play_start', 'Mulai main'], ['play_game', 'Catat game'], ['play_end', 'Selesai main'], ['play_share', 'Bagikan ringkasan']];
+function filterBar(W) {
+  const x = W ? W.excluded : [], users = x.filter(e => e.kind === 'user').length, devs = x.filter(e => e.kind === 'device').length;
+  const cand = W ? W.candidates.length : 0;
+  return `<div class="filterbar"><div class="seg" role="group" aria-label="Siapa yang dihitung">
+      <button class="${othersOnly ? 'on' : ''}" onclick="setOthers(true)">Pemain lain saja</button>
+      <button class="${othersOnly ? '' : 'on'}" onclick="setOthers(false)">Semua, termasuk saya</button></div>
+    ${W ? `<span class="small muted">${othersOnly ? `Tidak dihitung: ${fmt(users)} akun · ${fmt(devs)} HP` : 'Semua akun dan HP dihitung'}
+      · <a href="#" onclick="goTab('tools'); return false">Atur</a></span>
+      ${othersOnly && cand ? `<span class="pill warn">${fmt(cand)} HP mungkin milik kamu belum dikecualikan</span>` : ''}` : ''}</div>`;
+}
+function viewWeek() {
+  if (weeklyErr === 'missing') return '<p class="hint card">Bagian ini butuh migrasi <code>20261210020000_admin_weekly.sql</code>.</p>';
+  if (!weekly) return `<p class="muted">${weeklyErr ? esc(weeklyErr) : 'Memuat…'}</p>`;
+  const W = weekly, [a, b] = W.review, gs = weeklyGates(W), met = gs.filter(g => g.v >= g.t).length;
+  const next = gs.filter(g => g.v < g.t).sort((x, y) => y.v / y.t - x.v / x.t)[0];
+  const m = (k, va, vb, sub) => `<div><div class="k">${esc(k)}</div><div class="v">${fmt(va)}</div>
+    <div class="s">${dlt(va, vb)} · minggu lalu ${fmt(vb)}${sub ? ` · ${sub}` : ''}</div></div>`;
+  const fa = a.funnel, fb = b.funnel;
+  // The step that loses the most phones this week (from the step before it).
+  let worst = null;
+  STEP.slice(1).forEach(([k, l], i) => { const from = fa[STEP[i][0]], lost = from ? 1 - fa[k] / from : 0;
+    if (from >= 3 && (!worst || lost > worst.lost)) worst = {l, from: STEP[i][1], lost}; });
+  return `${filterBar(W)}
+  <div class="card">
+    <div class="head"><div class="grow"><h3>Minggu ini</h3><p class="small muted">7 hari terakhir dibanding 7 hari sebelumnya · ${othersOnly ? 'pemain lain saja' : 'semua'}</p></div>
+      <span class="pill ${met === gs.length ? 'ok' : 'warn'}">Gate Fase 1: ${met} dari ${gs.length} tercapai</span></div>
+    <div class="rv">
+      ${m('Pemain baru', a.new, b.new, 'sesi pertama selesai')}
+      ${m('Kembali untuk sesi ke-2', a.returned, b.returned)}
+      ${m('Pemain aktif jurnal', a.players, b.players)}
+      ${m('Sesi selesai', a.finished, b.finished)}
+      ${m('Sesi dengan 3+ game', a.g3, b.g3, a.finished ? pct(a.g3, a.finished) + '%' : '')}
+      ${m('Sesi dengan tag', a.tagged, b.tagged, a.finished ? pct(a.tagged, a.finished) + '%' : '')}
+      ${m('Ringkasan dibagikan', a.shares, b.shares)}
+    </div>
+    <h3 class="h3">Funnel</h3>
+    <div class="scroll"><table><tr><th>Langkah (HP)</th><th class="num">7 hari</th><th class="num">dari buka</th><th class="num">7 hari sebelumnya</th><th class="num">Perubahan</th></tr>
+      ${STEP.map(([k, l]) => `<tr><td>${esc(l)}</td><td class="num"><b>${fmt(fa[k])}</b></td><td class="num muted">${fa.open ? pct(fa[k], fa.open) + '%' : '–'}</td>
+        <td class="num muted">${fmt(fb[k])}</td><td class="num">${dlt(fa[k], fb[k])}</td></tr>`).join('')}</table></div>
+    <p class="small muted" style="margin:10px 0 0">${worst && worst.lost > 0 ? `Paling banyak hilang: dari <b>${esc(worst.from.toLowerCase())}</b> ke <b>${esc(worst.l.toLowerCase())}</b> (${pct(worst.lost * 100, 100)}% tidak lanjut). ` : ''}${next ? `Gate paling dekat: ${esc(next.k.toLowerCase())} (${fmt(next.v)}${next.u} dari ${fmt(next.t)}${next.u}).` : met ? 'Semua gate tercapai: fitur baru boleh dibuka lagi.' : ''}</p>
+  </div>
+  <h3 class="h3">Gate Fase 1 per minggu</h3>
+  <div class="gates">${gs.map(gateCard).join('')}</div>
+  <p class="muted small note">Garis = nilai gate di akhir tiap minggu (Senin–Minggu, waktu Jakarta), garis putus-putus = target.</p>
+  ${viewNudge(W)}`;
+}
+// 4. Players to message: one finished session at least a week ago, no second one yet.
+function viewNudge(W) {
+  const who = r => `<b>${esc(r.name || (r.guest ? 'Tamu' : '–'))}</b>${r.guest ? '<span class="tag">Tamu</span>' : ''}${r.email ? `<br><small class="muted">${esc(r.email)}</small>` : ''}`;
+  const ign = r => `<button class="btn sm ghost" data-id="${esc(r.user_id)}" data-n="${esc(r.name || r.email || 'Tamu')}" onclick="exclude('user', this.dataset.id, this.dataset.n)" title="Akun tes atau milik sendiri: jangan dihitung">Abaikan</button>`;
+  return `<h3 class="h3" id="s-nudge">Ajak main lagi <small class="muted" style="font-weight:400">· ${fmt(W.nudge.length)} pemain</small></h3>
+  <div class="card scroll" style="padding:0">
+    ${W.nudge.length ? `<table><tr><th>Pemain</th><th>Sesi pertama</th><th>Hasil</th><th>Lainnya</th><th></th></tr>
+      ${W.nudge.map(r => `<tr><td>${who(r)}</td><td>${esc(day(r.ended_at))}<br><small class="muted">${esc(ago(r.ended_at))}${r.place ? ` · ${esc(r.place)}` : ''}</small></td>
+        <td>${fmt(r.games)} game · ${fmt(r.wins)}–${fmt(r.losses)}<br><small class="muted">${r.format === 'double' ? 'Double' : 'Single'}</small></td>
+        <td><small class="muted">${r.coach ? `${fmt(r.coach)} catatan coaching` : ''}${r.coach && r.open_plays ? ' · ' : ''}${r.open_plays ? `${fmt(r.open_plays)} sesi terbuka` : ''}${!r.coach && !r.open_plays ? '–' : ''}</small></td>
+        <td class="num" style="white-space:nowrap">${r.guest ? '' : `<button class="btn sm" data-n="${esc(r.name || '')}" onclick="copyNudge(this.dataset.n)">Salin pesan WA</button> `}${ign(r)}</td></tr>`).join('')}</table>`
+      : '<p class="muted small" style="padding:14px 16px;margin:0">Belum ada: semua yang selesai 1 sesi lebih dari seminggu lalu sudah main lagi.</p>'}
+  </div>
+  <p class="muted small note">Selesai 1 sesi jurnal minimal 7 hari lalu, belum ada sesi ke-2. Tamu tidak punya nama atau email, jadi hanya bisa dikenali dari tempat dan tanggal main. "Abaikan" = akun tes atau milikmu, tidak dihitung lagi.</p>
+  ${W.stuck.length ? `<details class="card"><summary>Mulai main tapi belum pernah selesai (${fmt(W.stuck.length)})</summary>
+    <div class="scroll" style="margin-top:10px"><table><tr><th>Pemain</th><th>Mulai</th><th class="num">Game dicatat</th><th class="num">Sesi terbuka</th><th></th></tr>
+    ${W.stuck.map(r => `<tr><td>${who(r)}</td><td>${esc(day(r.started_at))}<br><small class="muted">${esc(ago(r.started_at))}</small></td>
+      <td class="num">${fmt(r.games)}</td><td class="num">${fmt(r.open_plays)}</td><td class="num">${ign(r)}</td></tr>`).join('')}</table></div>
+    <p class="muted small" style="margin:8px 0 0">Sesi yang dibuka lebih dari sehari lalu tanpa pernah menekan "Selesai main". Banyak game dicatat tapi belum selesai = mungkin lupa atau bingung tombolnya.</p></details>` : ''}`;
+}
+// Tools: who is left out of "Minggu ini".
+function viewExclude() {
+  if (weeklyErr === 'missing') return '<p class="hint card">Butuh migrasi <code>20261210020000_admin_weekly.sql</code>.</p>';
+  if (!weekly) return '<p class="muted">Memuat…</p>';
+  const W = weekly;
+  return `<div class="card"><h3>Tidak dihitung di "Minggu ini"</h3>
+    <p class="muted small" style="margin:4px 0 12px">Akun dan HP di sini tidak masuk angka Minggu ini, gate dan daftar Ajak main lagi saat "Pemain lain saja" dipilih.
+      Jurnal dan share dari HP dihitung per HP (tanpa akun), jadi HP-mu sendiri perlu dikecualikan juga.</p>
+    <div class="scroll"><table><tr><th>Jenis</th><th>Siapa</th><th></th></tr>
+      ${W.excluded.map(x => `<tr><td>${x.kind === 'user' ? 'Akun' : 'HP'}</td>
+        <td>${x.kind === 'user' ? `<b>${esc(x.name || x.label || '–')}</b>${x.admin ? '<span class="tag lime">Admin</span>' : ''}<br><small class="muted">${esc(x.email || 'tamu')}</small>`
+          : `<b>${esc(x.label || 'HP')}</b><br><small class="muted"><code>${esc(x.id)}</code></small>`}</td>
+        <td class="num"><button class="btn sm" data-k="${esc(x.kind)}" data-id="${esc(x.id)}" onclick="exclude(this.dataset.k, this.dataset.id, null, false)">Hitung lagi</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">Kosong</td></tr>'}</table></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="excludeThisBrowser()">Kecualikan browser ini</button>
+      <span class="small muted">Untuk HP lain: buka /ad4min di HP itu dan tekan tombol ini, atau pilih dari saran di bawah.</span></div></div>
+  ${W.candidates.length ? `<div class="card"><h3>HP yang mungkin milikmu</h3>
+    <p class="muted small" style="margin:4px 0 12px">HP yang mengirim "selesai main" dalam 3 menit setelah kamu menyelesaikan sesi jurnal. Banyak kecocokan = hampir pasti HP-mu (termasuk app Android).
+      1 kecocokan bisa saja teman yang main bareng.</p>
+    <div class="scroll"><table><tr><th>HP</th><th class="num">Cocok</th><th>Terakhir</th><th></th></tr>
+      ${W.candidates.map(c => `<tr><td><code>${esc(c.device)}</code></td><td class="num">${fmt(c.hits)} sesi</td><td>${esc(when(c.last))}</td>
+        <td class="num"><button class="btn sm" data-id="${esc(c.device)}" data-h="${fmt(c.hits)}" onclick="exclude('device', this.dataset.id, 'HP-ku (' + this.dataset.h + ' sesi cocok)')">Kecualikan</button></td></tr>`).join('')}</table></div></div>` : ''}`;
+}
+
 // ---------- overview: four parts (users, rackets and strings, journal and coaching, mabar), then the rest ----------
-const SECTIONS = [['users', 'Pengguna'], ['gear', 'Raket & senar'], ['journal', 'Jurnal pribadi & coaching'], ['mabar', 'Mabar (game yang dibuat)']];
+const SECTIONS = [['week', 'Minggu ini'], ['users', 'Pengguna'], ['gear', 'Raket & senar'], ['journal', 'Jurnal pribadi & coaching'], ['mabar', 'Mabar (game yang dibuat)']];
 const sec = (i, note) => `<h2 class="sec" id="s-${SECTIONS[i][0]}"><span>${i + 1}</span>${esc(SECTIONS[i][1])}${note ? `<small>${esc(note)}</small>` : ''}</h2>`;
 const jump = id => { const el = $('s-' + id); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); };
 const card = (title, tot, body) => `<div class="card"><h3>${esc(title)}</h3><p class="tot">${tot || '&nbsp;'}</p>${body}</div>`;
@@ -497,19 +699,14 @@ function viewGear(tr, o) {
 // 3. The personal journal (the play diary and its Fase 1 gates), then the coaching journal.
 function viewJournal(d, o) {
   if (!d) return '<p class="muted">Angka jurnal tidak tersedia.</p>';
-  const j = o && o.journal, gs = gates(d), met = gs.filter(g => g.v >= g.t).length;
-  const next = gs.filter(g => g.v < g.t).sort((a, b) => b.v / b.t - a.v / a.t)[0];
+  const j = o && o.journal;
   const f = d.funnel_30d, steps = [['Buka 10nis', f.open], ['Onboarding', f.onboard], ['Mulai main', f.play_start],
     ['Catat game', f.play_game], ['Selesai main', f.play_end], ['Bagikan ringkasan', f.play_share]];
   const FEEL = {1: 'Masih bingung', 2: 'Lumayan', 3: 'Mantap'};
   const tags = rows => hbars(rows.slice(0, 8).map(r => ({l: TAG_ID[r.tag] || r.tag, n: r.n})), 'Belum ada');
   return `
-  <div class="decide card">
-    <div class="grow"><p class="k">Gate Fase 1</p><p class="big"><b>${met}</b> dari ${gs.length} tercapai</p>
-      <p class="muted small">${met === gs.length ? 'Semua gate tercapai: fitur baru boleh dibuka lagi.' : next ? `Paling dekat: ${esc(next.k.toLowerCase())} (${fmt(next.v)}${next.u} dari ${fmt(next.t)}${next.u}).` : ''}</p></div>
-  </div>
-  <div class="gates">${gs.map(gateCard).join('')}</div>
-  <h3 class="h3">Jurnal main</h3>
+  ${weekly ? '' : `<h3 class="h3" style="margin-top:0">Gate Fase 1 (semua akun)</h3><div class="gates">${gates(d).map(gateCard).join('')}</div>`}
+  <h3 class="h3">Jurnal main <small class="muted" style="font-weight:400">· semua akun, termasuk yang tidak dihitung di Minggu ini</small></h3>
   <div class="tiles">
     ${tile('Sesi selesai', d.finished, `+${fmt(d.finished_7d)} minggu ini · ${fmt(d.open)} masih terbuka`)}
     ${tile('Pemain', d.players, `${fmt(d.players_7d)} minggu ini${j ? ` · ${fmt(j.players_30d)} dalam 30 hari` : ''}`)}
@@ -615,11 +812,13 @@ function viewOverview() {
   return `
   ${!tr ? '<p class="hint card">Sebagian angka butuh migrasi <code>20261118000000_admin_traction.sql</code>.</p>' : ''}
   ${!o ? '<p class="hint card">Sebagian angka butuh migrasi <code>20261201000000_admin_overview.sql</code>.</p>' : ''}
+  ${sec(0, 'cek tiap Minggu')}${viewWeek()}
+  <h2 class="sec" id="s-all">Semua angka <small>semua akun, 30 hari dan total</small></h2>
   ${viewSummary(s, d, tr, o)}
-  ${sec(0)}${viewUsers(s, tr, o)}
-  ${sec(1)}${viewGear(tr, o)}
-  ${sec(2)}${viewJournal(d, o)}
-  ${sec(3)}${viewMabar(s, tr, o)}
+  ${sec(1)}${viewUsers(s, tr, o)}
+  ${sec(2)}${viewGear(tr, o)}
+  ${sec(3)}${viewJournal(d, o)}
+  ${sec(4)}${viewMabar(s, tr, o)}
   <h2>Lainnya</h2>
   ${viewTech(s)}`;
 }
@@ -683,7 +882,7 @@ function sessionDetail(s) {
       ${(rd.sitting || []).length ? `<div>Sitting out: ${rd.sitting.map(name).join(', ')}</div>` : ''}</div>`).join('')}</div>`;
 }
 function viewTools() {
-  return `<div class="card"><b>Clear usage events</b>
+  return `${viewExclude()}<div class="card"><b>Clear usage events</b>
     <p class="muted small">Delete old anonymous usage events of one kind, for example the sign-in counts from before sign-ins were counted correctly. Users, sessions and matches aren't affected.</p>
     <div class="row"><select class="in" id="pk"><option value="signin">signin</option><option value="open">open</option><option value="error">error</option>
       <option value="round">round</option><option value="finish">finish</option><option value="import">import</option><option value="install">install</option>
@@ -696,7 +895,9 @@ const TABS = [['overview', 'Overview'], ['users', 'Users'], ['sessions', 'Sessio
 function render() {
   $('who').textContent = user ? user.email : '';
   $('out').style.display = user ? '' : 'none';
-  const v = $('view');
+  const v = $('view'), inside = gate === 'ok';
+  $('shell').classList.toggle('bare', !inside); $('topbar').hidden = !inside;
+  chartQ = [];
   if (gate === 'loading') { v.innerHTML = '<p class="muted">Loading…</p>'; return; }
   if (gate === 'offline') { v.innerHTML = '<div class="gate card"><h1>Offline</h1><p class="muted">Can\'t reach 10nis right now.</p></div>'; return; }
   if (gate === 'signin') {
@@ -719,11 +920,18 @@ function render() {
     setTimeout(() => $('code') && $('code').focus(), 50); return;
   }
   const open = stats && stats.feedback_open;
-  const badge = k => k === 'feedback' && open ? open : 0;
-  v.innerHTML = `<h1>${esc(TABS.find(t => t[0] === tab)[1])}</h1>
-    <nav class="tabs">${TABS.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="goTab('${k}')">${l}${badge(k) ? `<span class="n">${badge(k)}</span>` : ''}</button>`).join('')}</nav>
-    ${tab === 'overview' ? viewOverview() : tab === 'tools' ? viewTools() : viewList()}`;
+  const badge = k => k === 'feedback' && open ? `<span class="n">${open}</span>` : '';
+  const btn = ([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="goTab('${k}')"${tab === k ? ' aria-current="page"' : ''}>${l}${badge(k)}</button>`;
+  $('nav').innerHTML = btn(TABS[0]) + (tab === 'overview' ? SECTIONS.map(([id, l]) => `<a class="sub" href="#s-${id}" onclick="jump('${id}'); return false">${esc(l)}</a>`).join('') : '')
+    + '<div class="navlabel">Data</div>' + TABS.slice(1, 6).map(btn).join('') + '<div class="navlabel">Admin</div>' + TABS.slice(6).map(btn).join('');
+  $('mnav').innerHTML = TABS.map(btn).join('');
+  $('title').textContent = TABS.find(t => t[0] === tab)[1];
+  $('topx').innerHTML = `<span class="row"><button class="btn sm ghost" onclick="toggleTheme()" title="Ganti tema terang/gelap">${isDark() ? '☀︎' : '☾'}</button>
+    <button class="btn sm mobonly" onclick="signOut()">Sign out</button></span>`;
+  v.innerHTML = tab === 'overview' ? viewOverview() : tab === 'tools' ? viewTools() : viewList();
+  mountCharts();
 }
+const isDark = () => getComputedStyle(document.documentElement).getPropertyValue('color-scheme').trim() === 'dark';
 if (sb) sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { user = null; gate = 'signin'; render(); } });
 check();
 </script>
