@@ -120,6 +120,10 @@ h2.sec small{font-size:12px;font-weight:600;font-style:normal;font-stretch:100%;
 .tag{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1.5px solid var(--edge);margin-left:6px;vertical-align:1px}
 .tag.lime{background:var(--lime);color:#0a1633}
 .tag.warn{color:var(--warn)}
+.who{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.who button{flex:1;min-width:110px;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--edge);background:var(--surface-2);color:inherit;font:inherit;cursor:pointer}
+.who button b{display:block;font-size:24px;font-weight:900;line-height:1.1}.who button small{color:var(--muted);font-weight:600}
+.who button.on{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
 .av{width:36px;height:36px;border-radius:50%;flex:none;background:var(--surface-2);border:2px solid var(--edge);object-fit:cover;display:grid;place-items:center;font-weight:800;font-size:12px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -165,6 +169,8 @@ const $ = id => document.getElementById(id);
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
 
 let user = null, gate = 'loading', gateMsg = '', enrolling = null, tab = 'overview', stats = null, lists = {}, query = {}, busy = false;
+// Users tab: which users to list (all, Google accounts or guests) and how many there are of each.
+let userWho = 'all', userCounts = null;
 
 // ---------- sign-in: Google, then the authenticator code ----------
 async function check() {
@@ -232,7 +238,10 @@ async function load() {
     if (error) return fail(error);
     stats = {...data, browsers: br.error ? null : br.data, play: pl.error ? null : pl.data, traction: tr.error ? null : tr.data,
       over: ov.error ? null : ov.data}; render();
-  } else if (tab !== 'tools') await loadList(tab, true);
+  } else if (tab !== 'tools') {
+    if (tab === 'users') sb.rpc('admin_user_counts').then(({data, error}) => { if (!error) { userCounts = data; render(); } });
+    await loadList(tab, true);
+  }
 }
 // Racket and string brands, from the app's catalog (id -> brand). Without it, a brand is the first word of the name.
 let catalog = {}, catalogDone = false;
@@ -246,7 +255,8 @@ async function loadCatalog() {
 }
 async function loadList(kind, fresh) {
   const cur = fresh ? [] : lists[kind] || [];
-  const {data, error} = await sb.rpc('admin_list', {kind, q: query[kind] || '', lim: 50, off: cur.length});
+  const {data, error} = await sb.rpc('admin_list', {kind: kind === 'users' && userWho !== 'all' ? 'users:' + userWho : kind,
+    q: query[kind] || '', lim: 50, off: cur.length});
   if (error) return fail(error);
   lists[kind] = cur.concat(data); lists[kind].more = data.length === 50;
   render();
@@ -265,6 +275,7 @@ async function act(fn, args, done) {
 }
 function goTab(t) { tab = t; window.scrollTo(0, 0); render(); load(); }
 let searchT;
+function setWho(w) { userWho = w; lists.users = null; render(); loadList('users', true); }
 function search(kind, v) { query[kind] = v; clearTimeout(searchT); searchT = setTimeout(() => loadList(kind, true), 300); }
 
 // ---------- actions ----------
@@ -273,7 +284,7 @@ async function renameUser(id, name) {
   act('admin_update_user', {uid: id, new_name: v}, 'Name changed');
 }
 async function deleteUser(id, email) {
-  const v = prompt(`Delete ${email} with all their sessions? This can't be undone. Type DELETE to confirm.`);
+  const v = prompt(`Delete ${email || 'this guest'} with all their sessions? This can't be undone. Type DELETE to confirm.`);
   if (v !== 'DELETE') return;
   await sb.storage.from('avatars').remove([`${id}/avatar`]).catch(() => {});
   act('admin_delete_user', {uid: id}, 'User deleted');
@@ -621,9 +632,15 @@ function viewList() {
   const L = lists[tab];
   if (!L) return '<p class="muted">Loading…</p>';
   const none = '<p class="muted">Nothing here.</p>';
-  if (tab === 'users') return searchBox('users', 'Search name or email') + `<div class="list">${L.map(u => `<div class="item">${pic(u.photo, u.name)}
-    <div class="main"><b>${esc(u.name || '–')}</b>${u.admin ? '<span class="tag lime">Admin</span>' : ''}
-      <div class="meta">${esc(u.email)} · joined ${esc(day(u.created_at))} · last sign-in ${esc(when(u.last_sign_in_at))}</div>
+  const c = userCounts, whoBtn = (w, label, n, sub) => `<button class="${userWho === w ? 'on' : ''}" onclick="setWho('${w}')"><small>${label}</small><b>${n == null ? '…' : fmt(n)}</b><small>${sub}</small></button>`;
+  if (tab === 'users') return `<div class="who">
+      ${whoBtn('all', 'Semua', c && c.google + c.guest, 'akun + tamu')}
+      ${whoBtn('google', 'Google', c && c.google, c ? `+${fmt(c.google_7d)} minggu ini` : '')}
+      ${whoBtn('guest', 'Tamu', c && c.guest, c ? `${fmt(c.guest_active)} pernah pakai · +${fmt(c.guest_7d)} minggu ini` : '')}
+    </div>` + searchBox('users', 'Search name or email') + `<div class="list">${L.map(u => `<div class="item">${pic(u.photo, u.name || (u.guest ? 'T' : ''))}
+    <div class="main"><b>${esc(u.name || (u.guest ? 'Tamu' : '–'))}</b>${u.guest ? '<span class="tag">Tamu</span>' : '<span class="tag lime">Google</span>'}${u.admin ? '<span class="tag lime">Admin</span>' : ''}
+      ${u.guest || u.plays != null ? `<div class="meta">${u.guest ? 'Belum login Google' : ''}${u.guest && u.plays != null ? ' · ' : ''}${u.plays != null ? `${fmt(u.plays)} jurnal · ${fmt(u.coach)} coaching · ${fmt(u.rackets)} raket` : ''}</div>` : ''}
+      <div class="meta">${esc(u.email || (u.guest ? 'tanpa email' : ''))} · joined ${esc(day(u.created_at))} · last sign-in ${esc(when(u.last_sign_in_at))}</div>
       <div class="meta">${pl(u.sessions, 'session')} hosted · ${u.matches ? `game rating ${Number(u.score).toFixed(1)} from ${fmt(u.matches)} matches` : 'no games'}${u.self_level ? ` · self rating ${esc(u.self_level)}` : ''}${u.code ? ` · code ${esc(u.code)}` : ''}</div></div>
     <div class="acts"><button class="btn" data-id="${esc(u.id)}" data-n="${esc(u.name || '')}" onclick="renameUser(this.dataset.id, this.dataset.n)">Rename</button>
       ${u.admin ? '' : `<button class="btn danger" data-id="${esc(u.id)}" data-e="${esc(u.email)}" onclick="deleteUser(this.dataset.id, this.dataset.e)">Delete</button>`}</div></div>`).join('') || none}</div>${more('users')}`;
