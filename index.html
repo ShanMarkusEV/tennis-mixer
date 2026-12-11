@@ -174,6 +174,7 @@ textarea:focus,.linkin:focus,.pinin:focus{box-shadow:3px 3px 0 var(--lime)}
 .pinbar.ghost .ic{color:var(--text)}
 .pinbar.ghost b{display:block;font-weight:800;font-size:15px}
 .pinbar.ghost small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.pinbar.ghost small.rk{color:var(--text);font-weight:700;margin-top:2px;overflow-wrap:anywhere}
 .pincard{background:var(--board);color:#fff;border-color:var(--edge);box-shadow:4px 4px 0 var(--lime)}
 .pincard .muted{color:rgba(255,255,255,.68)}
 .pincard .label{color:rgba(255,255,255,.6)}
@@ -642,7 +643,7 @@ details.past .match{box-shadow:none}
 
 <script>
 // Bump with every release (also reported with usage counts, so we can see which versions are in use).
-const APP_VERSION = '0.15.1';
+const APP_VERSION = '0.15.2';
 const KEY = 'tennis-mixer-v1';
 // Where this visit came in (read before routing rewrites the address), for the "where do players come from" count.
 const ENTRY = {path: location.pathname, ref: document.referrer};
@@ -1816,11 +1817,11 @@ function viewBeranda() {
   ${history.length ? history.slice(0, berandaAll ? history.length : 5).map(({p, l}) => {
       if (l) return `<button class="pinbar ghost" onclick="goPage('coachingdetail', '${l.id}')"><span class="res-pill coach">🧑‍🏫</span>
         <span class="grow"><b>Coaching · ${esc(coachDay(l.held_on))}${l.coach ? ` · ${esc(l.coach)}` : ''}</b>
-        <small>${(l.topics || []).length ? esc(l.topics.map(t => TAGS[t] ? TAGS[t].good : t).join(', ')) : 'Catatan coaching'}</small></span>${ic('arrow')}</button>`;
+        <small>${(l.topics || []).length ? esc(l.topics.map(t => TAGS[t] ? TAGS[t].good : t).join(', ')) : 'Catatan coaching'}</small>${racketLine(l) ? `<small class="rk">${racketLine(l)}</small>` : ''}</span>${ic('arrow')}</button>`;
       const r = wl(p.games), b = topTags(tagItems(p), 'bad', 1)[0];
       return `<button class="pinbar ghost" onclick="goPage('ringkasan', '${p.id}')"><span class="res-pill ${r.w >= r.l && r.w ? 'W' : 'L'}">${r.w}–${r.l}</span>
         <span class="grow"><b>${esc(idDay(p.started_at))}${p.place ? ` · ${esc(p.place)}` : ''}</b>
-        <small>${`${p.games.length} game`}${r.d ? ` · ${r.d} seri` : ''}${b ? ` · kurang: ${esc(TAGS[b.t].bad)}` : ''}</small></span>${ic('arrow')}</button>`;
+        <small>${`${p.games.length} game`}${r.d ? ` · ${r.d} seri` : ''}${b ? ` · kurang: ${esc(TAGS[b.t].bad)}` : ''}</small>${racketLine(p) ? `<small class="rk">${racketLine(p)}</small>` : ''}</span>${ic('arrow')}</button>`;
     }).join('') + (history.length > 5 && !berandaAll ? `<div class="row" style="justify-content:center">
       <button class="btn text" onclick="berandaAll = true; render()">Lihat semua (${history.length})</button></div>` : '')
     : `<p class="muted" style="padding:0 4px">Belum ada catatan. Tap ➕ Main di bawah waktu kamu mulai main.</p>`}
@@ -1969,6 +1970,7 @@ function viewCatat() {
       ${(op.bad || []).length ? `<small>👎 ${esc(op.bad.map(t => TAGS[t].bad).join(', '))}</small>` : ''}
       ${op.lesson ? `<small class="note">“${esc(op.lesson)}”</small>` : ''}<small class="muted">Tap untuk ubah</small>`
     : '<small>Yang jalan bagus & yang kurang, sekali aja buat sesi ini. Isi kapan pun, atau nanti waktu selesai.</small>'}</button>
+  ${playRacketCard(op)}
   <div class="card tipcard"><p class="label">💡 Tips</p><p id="tiptext">${esc(tipsFor(op)[0])}</p></div>
   <div class="row" style="justify-content:center;margin-top:18px"><button class="btn ${n ? 'primary' : 'soft'}" onclick="endPlay()">${ic('trophy')}Selesai main</button></div>
   <p class="muted" style="text-align:center;font-size:12px;margin-top:12px">Tersimpan di HP ini${user ? ' dan di akunmu' : ''}.</p>`;
@@ -2161,7 +2163,7 @@ function viewRingkasan() {
   document.title = `Ringkasan ${idDay(p.started_at)} · 10nis`;
   const r = wl(p.games), pr = praise(r.w, r.l, p.id, r.d), good = topTags(tagItems(p), 'good', 3), bad = topTags(tagItems(p), 'bad', 2);
   return `
-  <p class="kicker">${esc(idDay(p.started_at))} · ${FORMAT_ID[p.format] || 'Single'}${p.place ? ` · ${esc(p.place)}` : ''}${usedRackets(p).map(id => ` · ${esc(racketName(racketById(id)))}`).join('')}</p>
+  <p class="kicker">${esc(idDay(p.started_at))} · ${FORMAT_ID[p.format] || 'Single'}${p.place ? ` · ${esc(p.place)}` : ''}</p>
   <h1 class="title">${esc(pr.h)}</h1>
   <p class="sub" style="font-size:15px">${esc(pr.p)}</p>
   <div class="card stats"><div><b class="num">${p.games.length}</b><small>game</small></div><div><b class="num">${r.w}</b><small>menang</small></div><div><b class="num">${r.l}</b><small>kalah</small></div>${r.d ? `<div><b class="num">${r.d}</b><small>seri</small></div>` : ''}</div>
@@ -2173,6 +2175,7 @@ function viewRingkasan() {
     <span class="grow"><b>Game ${i + 1}${scoreText(g) ? ` · ${scoreText(g)}` : ''}</b>${g.note ? `<small class="note">“${esc(g.note)}”</small>` : ''}</span>${ic('pen')}</button>`).join('')}</div>` : ''}
   ${p.ended_at ? `<div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><small class="muted">${p.games.length ? 'Tap game untuk ubah hasil atau skor.' : 'Belum ada game.'}</small>
     <button class="btn sm soft" onclick="openGameSheet(undefined, '${p.id}')">${ic('plus')}Tambah game</button></div>` : ''}
+  ${playRacketCard(p)}
   ${good.length ? `<div class="sec-head"><p class="label">👍 Yang jalan bagus</p></div>
     <div class="card">${good.map(x => `<p style="margin:4px 0;font-weight:700">${esc(GOOD_LINE[x.t])} 👏${x.k > 1 ? ` <span class="muted">(${x.k} game)</span>` : ''}</p>`).join('')}</div>` : ''}
   ${bad.length ? `<div class="sec-head"><p class="label">🎯 Yang perlu diperbaiki</p></div>${bad.map(x => coachCard(x.t, x.k > 1 ? x.k : 0)).join('')}`
@@ -2619,6 +2622,8 @@ function viewCoachingDetail() {
     <div class="card"><p style="margin:0">${esc(l.homework)}</p>${prButton(l)}</div>` : ''}
   ${l.target ? `<div class="sec-head"><p class="label">🎯 Target coaching berikutnya</p></div><div class="card"><p style="margin:0">${esc(l.target)}</p></div>` : ''}
   ${l.note ? `<div class="sec-head"><p class="label">Catatan</p></div><div class="card"><p style="margin:0;white-space:pre-line">${esc(l.note)}</p></div>` : ''}
+  ${rackets.length ? `<div class="sec-head"><p class="label">🎾 Raket yang dipakai</p><button class="btn sm soft" onclick="lf = null; goPage('coaching', '${l.id}')">${ic('pen')}${usedRackets(l).length ? 'Ubah' : 'Pilih'}</button></div>
+    <div class="card"><p style="margin:0${usedRackets(l).length ? ';font-weight:700' : ''}" ${usedRackets(l).length ? '' : 'class="muted"'}>${usedRackets(l).length ? usedRackets(l).map(id => esc(racketName(racketById(id)))).join(' · ') : 'Belum dipilih.'}</p></div>` : ''}
   ${topics.some(t => COACH[t] && COACH[t].slug) ? `<div class="sec-head"><p class="label">Pelajari lagi</p></div>
     ${topics.filter(t => COACH[t] && COACH[t].slug).map(t => `<button class="pinbar ghost" onclick="goPage('latihan', '${COACH[t].slug}')">${ic('ball')}
       <span class="grow"><b>${esc(TAGS[t].good)}</b><small>“${esc(COACH[t].cue)}”</small></span>${ic('arrow')}</button>`).join('')}` : ''}
@@ -2689,6 +2694,21 @@ function lastRackets() {
 const rememberRackets = ids => { try { localStorage.setItem('10nis-last-rackets', JSON.stringify(ids)); } catch (e) {} };
 // Toggle chips for picking rackets: `attr` is the data attribute the caller listens for.
 const racketChips = (sel, attr) => `<div class="chips">${rackets.map(r => `<button class="tagchip ${sel.includes(r.id) ? 'on' : ''}" ${attr}="${r.id}">${esc(racketName(r))}</button>`).join('')}</div>`;
+// "🎾 Pure Aero · Ezone" for a session or a coaching note, or '' when no racket was picked.
+const racketLine = x => (ids => ids.length ? `🎾 ${ids.map(id => esc(racketName(racketById(id)))).join(' · ')}` : '')(usedRackets(x));
+// A session's rackets on its own page (open session and summary): shown, and changed with one tap.
+const playRacketCard = p => rackets.length ? `<div class="sec-head"><p class="label">🎾 Raket yang dipakai</p></div>
+  <div class="card" onclick="const b = event.target.closest('[data-rk]'); if (b) setPlayRacket('${p.id}', b.dataset.rk)">${racketChips(usedRackets(p), 'data-rk')}
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">${usedRackets(p).length ? 'Tap untuk ganti. Boleh lebih dari satu.' : 'Belum dipilih. Tap raket yang kamu pakai.'}</p></div>` : '';
+function setPlayRacket(id, rk) {
+  const p = playById(id);
+  if (!p) return;
+  const ids = usedRackets(p);
+  toggleId(ids, rk);
+  p.racket_ids = ids; p.racket_id = ids[0] || null; p.dirty = true;
+  if (ids.length) rememberRackets(ids);
+  saveDiary(); render();
+}
 const toggleId = (list, id) => { const j = list.indexOf(id); if (j >= 0) list.splice(j, 1); else if (list.length < 5) list.push(id); };
 const dayOf = iso => new Date(iso).toLocaleDateString('sv');
 const racketName = r => r.nickname || r.name;
