@@ -54,8 +54,8 @@ Other fields: App category **Sports** · Tags: Tennis · Email: the same address
     • See how many hours your strings have played and when it is time to restring
 
     A WEEKLY HABIT, NOT A DAILY ONE
-    • Play or log coaching once a week to put a ball in your can
-    • Four balls fill a can for your shelf. No daily pressure
+    • Every session or coaching note puts a ball in your can
+    • Four balls fill a can for your shelf. Play once a week to keep it going, no daily pressure
 
     MABAR (GROUP PLAY)
     • Add your players and courts, and get fair rounds where everyone plays with everyone
@@ -110,8 +110,8 @@ Other fields: App category **Sports** · Tags: Tennis · Email: the same address
     • Lihat sudah berapa jam senar dipakai dan kapan waktunya ganti senar
 
     KEBIASAAN MINGGUAN, BUKAN HARIAN
-    • Main atau catat coaching seminggu sekali untuk dapat satu bola di kaleng
-    • Empat bola mengisi satu kaleng untuk rak kamu. Tanpa tekanan harian
+    • Tiap sesi main atau catatan coaching dapat satu bola di kaleng
+    • Empat bola mengisi satu kaleng untuk rak kamu. Cukup main seminggu sekali biar lanjut, tanpa tekanan harian
 
     MABAR
     • Masukkan pemain dan lapangan, lalu dapat ronde yang adil: semua main dengan semua

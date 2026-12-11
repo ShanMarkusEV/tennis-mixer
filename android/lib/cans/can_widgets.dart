@@ -1,5 +1,5 @@
 // "Kaleng bola" on screen: the can with its balls (they have faces and wobble a little), the card on Beranda,
-// the shelf page, and the "plop" when this week's ball drops in. The rules are in can_logic.dart.
+// the shelf page, and the "plop" when a ball drops in. The rules are in can_logic.dart.
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -39,7 +39,7 @@ class CanStore {
   }
 }
 
-/// Draws one can. [balls] 0–4; [ghost] shows the dashed place for this week's ball; [t] 0–1 loops for the
+/// Draws one can. [balls] 0–4; [ghost] shows the dashed place for the next ball (while this week has none); [t] 0–1 loops for the
 /// wobble; [drop] 0–1 brings the top ball down from above the can.
 class CanPainter extends CustomPainter {
   CanPainter({required this.balls, required this.lid, required this.ghost, required this.t, required this.drop, required this.c, this.faces = true});
@@ -232,7 +232,7 @@ class CanCard extends StatelessWidget {
     final status = s.justFilled
         ? t('Kaleng penuh! Naik ke rak 🎉', 'The can is full! Onto the shelf 🎉')
         : s.thisWeek
-            ? t('Bola minggu ini udah masuk ✨ Sampai minggu depan!', "This week's ball is in ✨ See you next week!")
+            ? t('Minggu ini aman ✨ Tiap main atau catat coaching, nambah 1 bola lagi.', 'This week is safe ✨ Every session or coaching note adds 1 more ball.')
             : s.last == LastWeek.spilled
                 ? t('Yah, kalengnya tumpah minggu lalu 😅 Main atau catat coaching buat mulai isi lagi.',
                     'Oops, the can tipped over last week 😅 Play or log coaching to start filling it again.')
@@ -303,9 +303,10 @@ class ShelfScreen extends StatelessWidget {
           ]),
         );
     final rules = [
-      ('🎾', t('Main atau catat coaching minimal sekali seminggu (Senin–Minggu): dapat 1 bola.', 'Play or log coaching at least once a week (Monday–Sunday): you get 1 ball.')),
+      ('🎾', t('Tiap sesi main atau catatan coaching: dapat 1 bola.', 'Every session or coaching note: you get 1 ball.')),
       ('🥫', t('4 bola = 1 kaleng penuh. Kaleng penuh naik ke rak dan nggak bisa hilang.', '4 balls = 1 full can. A full can goes on the shelf and can never be lost.')),
-      ('😅', t('Absen seminggu? Kaleng yang lagi diisi tumpah, mulai dari bola pertama lagi.', 'Missed a week? The can you are filling tips over and you start from the first ball.')),
+      ('😅', t('Seminggu (Senin–Minggu) nggak main sama sekali? Kaleng yang lagi diisi tumpah, mulai dari bola pertama lagi.',
+          'A whole week (Monday–Sunday) without playing? The can you are filling tips over and you start from the first ball.')),
       ('🧢', t('Tiap kaleng penuh dapat 1 tutup kaleng. Tutup jagain bolamu kalau kamu absen seminggu (cuma bisa simpan 1).', 'Every full can comes with 1 lid. The lid keeps your balls safe for one missed week (you can hold only 1).')),
     ];
     return Scaffold(
@@ -316,7 +317,7 @@ class ShelfScreen extends StatelessWidget {
         Muted(
             s.cans == 0
                 ? t('Rak masih kosong. Isi 4 bola buat kaleng pertamamu!', 'The shelf is empty. Collect 4 balls for your first can!')
-                : t('${s.cans * ballsPerCan} minggu main yang udah kamu kumpulin. Keren! 💪', '${s.cans * ballsPerCan} weeks of play collected. Nice! 💪'),
+                : t('${s.cans * ballsPerCan} bola yang udah kamu kumpulin. Keren! 💪', '${s.cans * ballsPerCan} balls collected. Nice! 💪'),
             size: 15),
         const SizedBox(height: 18),
         if (s.cans == 0) plank(const []),
@@ -332,7 +333,7 @@ class ShelfScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Muted(
                     s.thisWeek
-                        ? t('Bola minggu ini udah masuk ✨', "This week's ball is in ✨")
+                        ? t('Minggu ini udah ada bola masuk ✨ Kalengmu aman.', 'A ball is in this week ✨ Your can is safe.')
                         : t('Minggu ini belum ada bola. Main atau catat coaching, ya!', 'No ball yet this week. Play or log coaching!'),
                     size: 14),
                 const SizedBox(height: 6),
@@ -363,10 +364,10 @@ class ShelfScreen extends StatelessWidget {
   }
 }
 
-/// "Plop!": shown once when a session or a coaching note puts this week's ball in the can.
+/// "Plop!": shown when a session or a coaching note puts a ball in the can.
 void celebrateIfEarned(BuildContext context, {required CanState before, required CanState after}) {
-  if (before.thisWeek || !after.thisWeek) return;
-  final full = after.justFilled, n = full ? ballsPerCan : after.balls;
+  if (after.total <= before.total) return;
+  final full = after.cans > before.cans, n = full ? ballsPerCan : after.balls;
   // A small tap when the ball lands in the can.
   if (!MediaQuery.of(context).disableAnimations) Future.delayed(const Duration(milliseconds: 620), HapticFeedback.mediumImpact);
   showDialog<void>(
@@ -385,8 +386,8 @@ void celebrateIfEarned(BuildContext context, {required CanState before, required
               full
                   ? t('Kaleng ke-${after.cans} naik ke rak. Kamu juga dapat 1 tutup kaleng buat jaga-jaga kalau minggu depan absen.',
                       'Can number ${after.cans} goes on the shelf. You also get 1 lid, in case you miss a week.')
-                  : t('Bola minggu ini masuk kaleng. $n dari $ballsPerCan, ${ballsPerCan - n} lagi buat kaleng penuh!',
-                      "This week's ball is in the can. $n of $ballsPerCan, ${ballsPerCan - n} more for a full can!"),
+                  : t('Bola masuk kaleng. $n dari $ballsPerCan, ${ballsPerCan - n} lagi buat kaleng penuh!',
+                      "The ball is in the can. $n of $ballsPerCan, ${ballsPerCan - n} more for a full can!"),
               textAlign: TextAlign.center,
               style: TextStyle(color: d.c.muted, height: 1.45, fontSize: 14.5)),
           const SizedBox(height: 16),

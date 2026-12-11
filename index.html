@@ -642,7 +642,7 @@ details.past .match{box-shadow:none}
 
 <script>
 // Bump with every release (also reported with usage counts, so we can see which versions are in use).
-const APP_VERSION = '0.15.0';
+const APP_VERSION = '0.15.1';
 const KEY = 'tennis-mixer-v1';
 // Where this visit came in (read before routing rewrites the address), for the "where do players come from" count.
 const ENTRY = {path: location.pathname, ref: document.referrer};
@@ -1564,8 +1564,8 @@ function coachCard(t, n) {
 }
 
 // ---------- "Kaleng bola": the weekly habit (same rules as the Android app's can_logic.dart) ----------
-// A week runs Monday to Sunday. It is checked in when it has a finished diary session or a coaching note.
-// Each checked-in week puts one ball in the can; 4 balls fill it and the can goes on the shelf for good.
+// Every finished diary session and every coaching note puts one ball in the can; 4 balls fill it and the can
+// goes on the shelf for good. A week runs Monday to Sunday and is checked in when it has at least one ball.
 // A missed week tips the open can over (its balls are lost, the shelf stays), unless there is a lid: a full
 // can comes with one lid (one held at most), and the lid is used up to cover one missed week.
 const BALLS_PER_CAN = 4;
@@ -1573,16 +1573,18 @@ const BALLS_PER_CAN = 4;
 const weekOfYMD = (y, m, d) => Math.floor((Date.UTC(y, m, d) - Date.UTC(2024, 0, 1)) / 6048e5);
 const weekOf = dt => weekOfYMD(dt.getFullYear(), dt.getMonth(), dt.getDate());
 const weekOfISODate = s => (m => m ? weekOfYMD(+m[1], m[2] - 1, +m[3]) : null)(/^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''));
+// Week → how many balls it earned (finished sessions + coaching notes).
 function checkinWeeks({withoutPlay, withoutCoaching} = {}) {
-  const w = new Set();
-  diary.forEach(p => { if (p.ended_at && p.id !== withoutPlay) w.add(weekOf(new Date(p.started_at))); });
-  coachings.forEach(l => { const k = l.id === withoutCoaching ? null : weekOfISODate(l.held_on); if (k != null) w.add(k); });
+  const w = new Map(), add = k => w.set(k, (w.get(k) || 0) + 1);
+  diary.forEach(p => { if (p.ended_at && p.id !== withoutPlay) add(weekOf(new Date(p.started_at))); });
+  coachings.forEach(l => { const k = l.id === withoutCoaching ? null : weekOfISODate(l.held_on); if (k != null) add(k); });
   return w;
 }
-function canStep(s, checked) {
-  if (checked) {
-    const full = s.balls + 1 === BALLS_PER_CAN;
-    return {balls: full ? 0 : s.balls + 1, cans: s.cans + (full ? 1 : 0), lids: full ? 1 : s.lids, last: 'ball', justFilled: full};
+// One week on: `n` balls earned in it. `justFilled`: the week's last ball filled a can.
+function canStep(s, n) {
+  if (n > 0) {
+    const all = s.balls + n, filled = Math.floor(all / BALLS_PER_CAN), balls = all % BALLS_PER_CAN;
+    return {balls, cans: s.cans + filled, lids: filled ? 1 : s.lids, last: 'ball', justFilled: filled > 0 && balls === 0};
   }
   if (s.lids > 0) return {balls: s.balls, cans: s.cans, lids: 0, last: 'lid'};
   return {balls: 0, cans: s.cans, lids: 0, last: s.balls > 0 ? 'spilled' : 'none'};
@@ -1592,8 +1594,8 @@ const canTotal = s => s.cans * BALLS_PER_CAN + s.balls;
 // The can at the end of week `through`, from the weeks alone, or going on from a saved state as of `savedThrough`.
 function canThrough(weeks, through, saved, savedThrough) {
   let s = saved || CAN0;
-  const first = saved && savedThrough != null ? savedThrough + 1 : weeks.size ? Math.min(...weeks) : through + 1;
-  for (let w = first; w <= through; w++) s = canStep(s, weeks.has(w));
+  const first = saved && savedThrough != null ? savedThrough + 1 : weeks.size ? Math.min(...weeks.keys()) : through + 1;
+  for (let w = first; w <= through; w++) s = canStep(s, weeks.get(w) || 0);
   return s;
 }
 // The can now. The phone keeps only the newest 60 sessions, so it also remembers the can as of last week's end
@@ -1618,10 +1620,11 @@ function canState(opt = {}) {
     try { if (localStorage.getItem(key) !== v) localStorage.setItem(key, v); } catch (e) {}
   }
   if (!weeks.has(current)) return {...base, thisWeek: false, justFilled: false};
-  const n = canStep(base, true);
+  const n = canStep(base, weeks.get(current));
   return {balls: n.balls, cans: n.cans, lids: n.lids, thisWeek: true, last: base.last, justFilled: n.justFilled};
 }
-// One can as a picture: `balls` 0–4 with little faces, the dashed place for this week's ball (`ghost`), the
+// One can as a picture: `balls` 0–4 with little faces, the dashed place for the next ball (`ghost`, while this
+// week has none yet), the
 // lid when there is one, and (`drop`) the top ball falling in once.
 function canSVG(balls, {lid = false, ghost = false, w = 40, drop = false, still = false} = {}) {
   // Balls a little smaller than the tube, with room to the walls, between balls and above the base.
@@ -1654,7 +1657,7 @@ function canSVG(balls, {lid = false, ghost = false, w = 40, drop = false, still 
 function canCard() {
   const s = canState(), shown = s.justFilled ? BALLS_PER_CAN : s.balls;
   const status = s.justFilled ? 'Kaleng penuh! Naik ke rak 🎉'
-    : s.thisWeek ? 'Bola minggu ini udah masuk ✨ Sampai minggu depan!'
+    : s.thisWeek ? 'Minggu ini aman ✨ Tiap main atau catat coaching, nambah 1 bola lagi.'
     : s.last === 'spilled' ? 'Yah, kalengnya tumpah minggu lalu 😅 Main atau catat coaching buat mulai isi lagi.'
     : s.last === 'lid' ? 'Minggu lalu absen, tapi tutup kaleng jagain bolamu 😌 Minggu ini main, ya!'
     : `Main atau catat coaching minggu ini buat dapat bola ke-${s.balls + 1}.`;
@@ -1673,35 +1676,35 @@ function viewRak() {
     <div class="plank"></div><div class="under"></div></div>`;
   return `<p class="kicker">Kaleng bola</p>
   <h1 class="title">${s.cans} kaleng di rak</h1>
-  <p class="sub" style="font-size:15px">${s.cans ? `${s.cans * BALLS_PER_CAN} minggu main yang udah kamu kumpulin. Keren! 💪` : 'Rak masih kosong. Isi 4 bola buat kaleng pertamamu!'}</p>
+  <p class="sub" style="font-size:15px">${s.cans ? `${s.cans * BALLS_PER_CAN} bola yang udah kamu kumpulin. Keren! 💪` : 'Rak masih kosong. Isi 4 bola buat kaleng pertamamu!'}</p>
   ${s.cans ? rows.map(plank).join('') : plank(0)}
   <div class="sec-head"><p class="label">Lagi diisi</p></div>
   <div class="card" style="display:flex;align-items:center;gap:16px">${canSVG(s.balls, {lid: s.lids > 0, ghost: !s.thisWeek})}
     <div><b class="num" style="font-size:22px">${s.balls} / ${BALLS_PER_CAN} bola</b>
-      <p class="muted" style="margin:4px 0 6px;font-size:14px">${s.thisWeek ? 'Bola minggu ini udah masuk ✨' : 'Minggu ini belum ada bola. Main atau catat coaching, ya!'}</p>
+      <p class="muted" style="margin:4px 0 6px;font-size:14px">${s.thisWeek ? 'Minggu ini udah ada bola masuk ✨ Kalengmu aman.' : 'Minggu ini belum ada bola. Main atau catat coaching, ya!'}</p>
       <p class="muted" style="margin:0;font-size:13px">${s.lids > 0 ? '🧢 Tutup kaleng siap: aman kalau absen seminggu.' : 'Belum punya tutup kaleng. Dapat 1 tiap kaleng penuh.'}</p></div></div>
   <div class="sec-head"><p class="label">Cara mainnya</p></div>
   <div class="card rules">
-    <p><span>🎾</span>Main atau catat coaching minimal sekali seminggu (Senin–Minggu): dapat 1 bola.</p>
+    <p><span>🎾</span>Tiap sesi main atau catatan coaching: dapat 1 bola.</p>
     <p><span>🥫</span>4 bola = 1 kaleng penuh. Kaleng penuh naik ke rak dan nggak bisa hilang.</p>
-    <p><span>😅</span>Absen seminggu? Kaleng yang lagi diisi tumpah, mulai dari bola pertama lagi.</p>
+    <p><span>😅</span>Seminggu (Senin–Minggu) nggak main sama sekali? Kaleng yang lagi diisi tumpah, mulai dari bola pertama lagi.</p>
     <p><span>🧢</span>Tiap kaleng penuh dapat 1 tutup kaleng. Tutup jagain bolamu kalau kamu absen seminggu (cuma bisa simpan 1).</p></div>
   <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm soft" onclick="goPage('beranda')">Ke Beranda</button></div>
   ${LEGAL}`;
 }
 const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-// "Plop!": once, when a session or a coaching note puts this week's ball in the can.
+// "Plop!": when a session or a coaching note puts a ball in the can.
 function celebrateIfEarned(before, after) {
-  if (before.thisWeek || !after.thisWeek) return;
-  const full = after.justFilled, n = full ? BALLS_PER_CAN : after.balls;
+  if (canTotal(after) <= canTotal(before)) return;
+  const full = after.cans > before.cans, n = full ? BALLS_PER_CAN : after.balls;
   if (!calm()) setTimeout(() => buzz(25), 620);   // a small tap when the ball lands
   const box = document.createElement('div');
   box.className = 'sheet plop';
   box.innerHTML = `<div class="card sheetin" role="dialog" aria-label="Kaleng bola">${canSVG(n, {w: 62, drop: true})}
     <h3>${full ? 'Kaleng penuh! 🎉' : 'Plop! 🎾'}</h3>
     <p>${full ? `Kaleng ke-${after.cans} naik ke rak. Kamu juga dapat 1 tutup kaleng buat jaga-jaga kalau minggu depan absen.`
-      : `Bola minggu ini masuk kaleng. ${n} dari ${BALLS_PER_CAN}, ${BALLS_PER_CAN - n} lagi buat kaleng penuh!`}</p>
+      : `Bola masuk kaleng. ${n} dari ${BALLS_PER_CAN}, ${BALLS_PER_CAN - n} lagi buat kaleng penuh!`}</p>
     <button class="btn primary big">Asyik!</button></div>`;
   box.addEventListener('click', e => { if (e.target === box || e.target.closest('button')) box.remove(); });
   document.body.appendChild(box);
