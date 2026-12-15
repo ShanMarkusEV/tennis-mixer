@@ -173,6 +173,14 @@
     {"id": "luxilon-savage", "brand": "Luxilon", "model": "Savage", "type": "poly", "img": true},
     {"id": "luxilon-smart", "brand": "Luxilon", "model": "Smart", "type": "poly"},
     {"id": "luxilon-natural-gut", "brand": "Luxilon", "model": "Natural Gut", "type": "gut", "img": true},
+    {"id": "luxilon-alu-power-soft", "brand": "Luxilon", "model": "ALU Power Soft", "type": "poly"},
+    {"id": "luxilon-alu-power-spin", "brand": "Luxilon", "model": "ALU Power Spin", "type": "poly"},
+    {"id": "luxilon-4g-soft", "brand": "Luxilon", "model": "4G Soft", "type": "poly"},
+    {"id": "luxilon-4g-rough", "brand": "Luxilon", "model": "4G Rough", "type": "poly"},
+    {"id": "luxilon-element-rough", "brand": "Luxilon", "model": "Element Rough", "type": "poly"},
+    {"id": "luxilon-big-banger-timo", "brand": "Luxilon", "model": "Big Banger TiMO", "type": "poly"},
+    {"id": "luxilon-adrenaline", "brand": "Luxilon", "model": "Adrenaline", "type": "poly"},
+    {"id": "luxilon-eco-power", "brand": "Luxilon", "model": "Eco Power", "type": "poly"},
 
     {"id": "babolat-rpm-blast", "brand": "Babolat", "model": "RPM Blast", "type": "poly", "img": true},
     {"id": "babolat-rpm-rough", "brand": "Babolat", "model": "RPM Rough", "type": "poly", "img": true},
@@ -184,6 +192,10 @@
     {"id": "babolat-addiction", "brand": "Babolat", "model": "Addiction", "type": "multi"},
     {"id": "babolat-synthetic-gut", "brand": "Babolat", "model": "Synthetic Gut", "type": "syn", "img": true},
     {"id": "babolat-touch-vs", "brand": "Babolat", "model": "Touch VS", "type": "gut", "img": true},
+    {"id": "babolat-rpm-hurricane", "brand": "Babolat", "model": "RPM Hurricane", "type": "poly"},
+    {"id": "babolat-pro-hurricane-tour", "brand": "Babolat", "model": "Pro Hurricane Tour", "type": "poly"},
+    {"id": "babolat-xalt", "brand": "Babolat", "model": "Xalt", "type": "multi"},
+    {"id": "babolat-touch-tonic", "brand": "Babolat", "model": "Touch Tonic", "type": "gut"},
 
     {"id": "solinco-hyper-g", "brand": "Solinco", "model": "Hyper-G", "type": "poly", "img": true},
     {"id": "solinco-hyper-g-soft", "brand": "Solinco", "model": "Hyper-G Soft", "type": "poly", "img": true},
@@ -193,6 +205,12 @@
     {"id": "solinco-revolution", "brand": "Solinco", "model": "Revolution", "type": "poly", "img": true},
     {"id": "solinco-outlast", "brand": "Solinco", "model": "Outlast", "type": "poly", "img": true},
     {"id": "solinco-vanquish", "brand": "Solinco", "model": "Vanquish", "type": "multi", "img": true},
+    {"id": "solinco-hyper-g-round", "brand": "Solinco", "model": "Hyper-G Round", "type": "poly"},
+    {"id": "solinco-tour-bite-soft", "brand": "Solinco", "model": "Tour Bite Soft", "type": "poly"},
+    {"id": "solinco-tour-bite-diamond-rough", "brand": "Solinco", "model": "Tour Bite Diamond Rough", "type": "poly"},
+    {"id": "solinco-barb-wire", "brand": "Solinco", "model": "Barb Wire", "type": "poly"},
+    {"id": "solinco-mach-10", "brand": "Solinco", "model": "Mach-10", "type": "poly"},
+    {"id": "solinco-hyper-con", "brand": "Solinco", "model": "Hyper-Con hybrid (Hypercon)", "type": "poly"},
 
     {"id": "yonex-poly-tour-pro", "brand": "Yonex", "model": "Poly Tour Pro", "type": "poly", "img": true},
     {"id": "yonex-poly-tour-rev", "brand": "Yonex", "model": "Poly Tour Rev", "type": "poly", "img": true},
@@ -202,6 +220,10 @@
     {"id": "yonex-poly-tour-air", "brand": "Yonex", "model": "Poly Tour Air", "type": "poly", "img": true},
     {"id": "yonex-rexis", "brand": "Yonex", "model": "Rexis", "type": "multi"},
     {"id": "yonex-rexis-speed", "brand": "Yonex", "model": "Rexis Speed", "type": "multi", "img": true},
+    {"id": "yonex-poly-tour-drive", "brand": "Yonex", "model": "Poly Tour Drive", "type": "poly"},
+    {"id": "yonex-poly-tour-tough", "brand": "Yonex", "model": "Poly Tour Tough", "type": "poly"},
+    {"id": "yonex-rexis-comfort", "brand": "Yonex", "model": "Rexis Comfort", "type": "multi"},
+    {"id": "yonex-rexis-feel", "brand": "Yonex", "model": "Rexis Feel", "type": "multi"},
 
     {"id": "wilson-nxt", "brand": "Wilson", "model": "NXT", "type": "multi", "img": true},
     {"id": "wilson-sensation", "brand": "Wilson", "model": "Sensation", "type": "multi", "img": true},
@@ -209,6 +231,10 @@
     {"id": "wilson-revolve-spin", "brand": "Wilson", "model": "Revolve Spin", "type": "poly", "img": true},
     {"id": "wilson-synthetic-gut-power", "brand": "Wilson", "model": "Synthetic Gut Power", "type": "syn", "img": true},
     {"id": "wilson-natural-gut", "brand": "Wilson", "model": "Natural Gut", "type": "gut", "img": true},
+    {"id": "wilson-nxt-power", "brand": "Wilson", "model": "NXT Power", "type": "multi"},
+    {"id": "wilson-nxt-control", "brand": "Wilson", "model": "NXT Control", "type": "multi"},
+    {"id": "wilson-nxt-soft", "brand": "Wilson", "model": "NXT Soft", "type": "multi"},
+    {"id": "wilson-revolve-twist", "brand": "Wilson", "model": "Revolve Twist", "type": "poly"},
 
     {"id": "head-hawk", "brand": "Head", "model": "Hawk", "type": "poly", "img": true},
     {"id": "head-hawk-touch", "brand": "Head", "model": "Hawk Touch", "type": "poly", "img": true},
@@ -219,6 +245,10 @@
     {"id": "head-reflex-mlt", "brand": "Head", "model": "Reflex MLT", "type": "multi", "img": true},
     {"id": "head-rip-control", "brand": "Head", "model": "RIP Control", "type": "syn"},
     {"id": "head-synthetic-gut-pps", "brand": "Head", "model": "Synthetic Gut PPS", "type": "syn", "img": true},
+    {"id": "head-hawk-power", "brand": "Head", "model": "Hawk Power", "type": "poly"},
+    {"id": "head-hawk-rough", "brand": "Head", "model": "Hawk Rough", "type": "poly"},
+    {"id": "head-lynx-touch", "brand": "Head", "model": "Lynx Touch", "type": "poly"},
+    {"id": "head-gravity", "brand": "Head", "model": "Gravity", "type": "poly"},
 
     {"id": "tecnifibre-x-one-biphase", "brand": "Tecnifibre", "model": "X-One Biphase", "type": "multi", "img": true},
     {"id": "tecnifibre-nrg2", "brand": "Tecnifibre", "model": "NRG2", "type": "multi", "img": true},
@@ -230,6 +260,10 @@
     {"id": "tecnifibre-ice-code", "brand": "Tecnifibre", "model": "Ice Code", "type": "poly", "img": true},
     {"id": "tecnifibre-pro-red-code", "brand": "Tecnifibre", "model": "Pro Red Code", "type": "poly", "img": true},
     {"id": "tecnifibre-duramix-hd", "brand": "Tecnifibre", "model": "Duramix HD", "type": "syn", "img": true},
+    {"id": "tecnifibre-razor-soft", "brand": "Tecnifibre", "model": "Razor Soft", "type": "poly"},
+    {"id": "tecnifibre-4s", "brand": "Tecnifibre", "model": "4S", "type": "poly"},
+    {"id": "tecnifibre-tgv", "brand": "Tecnifibre", "model": "TGV", "type": "multi"},
+    {"id": "tecnifibre-synthetic-gut", "brand": "Tecnifibre", "model": "Synthetic Gut", "type": "syn"},
 
     {"id": "restring-zero", "brand": "ReString", "model": "Zero", "type": "poly", "img": true},
     {"id": "restring-sync", "brand": "ReString", "model": "Sync", "type": "poly", "img": true},
@@ -271,18 +305,66 @@
 
     {"id": "kirschbaum-max-power", "brand": "Kirschbaum", "model": "Max Power", "type": "poly", "img": true},
     {"id": "kirschbaum-pro-line-ii", "brand": "Kirschbaum", "model": "Pro Line II", "type": "poly"},
+    {"id": "kirschbaum-pro-line-evolution", "brand": "Kirschbaum", "model": "Pro Line Evolution", "type": "poly"},
+    {"id": "kirschbaum-pro-line-x", "brand": "Kirschbaum", "model": "Pro Line X", "type": "poly"},
+    {"id": "kirschbaum-xplosive-speed", "brand": "Kirschbaum", "model": "Xplosive Speed", "type": "poly"},
+    {"id": "kirschbaum-flash", "brand": "Kirschbaum", "model": "Flash", "type": "poly"},
+    {"id": "kirschbaum-super-smash", "brand": "Kirschbaum", "model": "Super Smash", "type": "poly"},
+    {"id": "kirschbaum-spiky-shark", "brand": "Kirschbaum", "model": "Spiky Shark", "type": "poly"},
 
     {"id": "signum-pro-firestorm", "brand": "Signum Pro", "model": "Firestorm", "type": "poly", "img": true},
     {"id": "signum-pro-poly-plasma", "brand": "Signum Pro", "model": "Poly Plasma", "type": "poly", "img": true},
+    {"id": "signum-pro-tornado", "brand": "Signum Pro", "model": "Tornado", "type": "poly"},
+    {"id": "signum-pro-hyperion", "brand": "Signum Pro", "model": "Hyperion", "type": "poly"},
+    {"id": "signum-pro-x-perience", "brand": "Signum Pro", "model": "X-Perience", "type": "poly"},
+    {"id": "signum-pro-micronite", "brand": "Signum Pro", "model": "Micronite", "type": "multi"},
 
     {"id": "msv-focus-hex", "brand": "MSV", "model": "Focus Hex", "type": "poly", "img": true},
+    {"id": "msv-focus-hex-soft", "brand": "MSV", "model": "Focus Hex Soft", "type": "poly"},
+    {"id": "msv-co-focus", "brand": "MSV", "model": "Co-Focus", "type": "poly"},
+    {"id": "msv-hepta-twist", "brand": "MSV", "model": "Hepta-Twist", "type": "poly"},
 
     {"id": "gamma-synthetic-gut", "brand": "Gamma", "model": "Synthetic Gut", "type": "syn", "img": true},
     {"id": "gamma-moto", "brand": "Gamma", "model": "Moto", "type": "poly", "img": true},
     {"id": "gamma-live-wire", "brand": "Gamma", "model": "Live Wire", "type": "multi", "img": true},
+    {"id": "gamma-io", "brand": "Gamma", "model": "Io", "type": "poly"},
 
     {"id": "prince-synthetic-gut-duraflex", "brand": "Prince", "model": "Synthetic Gut Duraflex", "type": "syn", "img": true},
+    {"id": "prince-tour-xp", "brand": "Prince", "model": "Tour XP", "type": "poly"},
+    {"id": "prince-vortex", "brand": "Prince", "model": "Vortex", "type": "poly"},
+    {"id": "prince-premier-control", "brand": "Prince", "model": "Premier Control", "type": "multi"},
+    {"id": "prince-premier-touch", "brand": "Prince", "model": "Premier Touch", "type": "multi"},
 
-    {"id": "dunlop-explosive", "brand": "Dunlop", "model": "Explosive", "type": "poly"}
+    {"id": "dunlop-explosive", "brand": "Dunlop", "model": "Explosive", "type": "poly"},
+    {"id": "dunlop-explosive-spin", "brand": "Dunlop", "model": "Explosive Spin", "type": "poly"},
+    {"id": "dunlop-explosive-tour", "brand": "Dunlop", "model": "Explosive Tour", "type": "poly"},
+    {"id": "dunlop-black-widow", "brand": "Dunlop", "model": "Black Widow", "type": "poly"},
+    {"id": "dunlop-iconic-all", "brand": "Dunlop", "model": "Iconic All", "type": "multi"},
+
+    {"id": "polyfibre-tcs", "brand": "Polyfibre", "model": "TCS", "type": "poly"},
+    {"id": "polyfibre-black-venom", "brand": "Polyfibre", "model": "Black Venom", "type": "poly"},
+
+    {"id": "weiss-cannon-ultra-cable", "brand": "Weiss Cannon", "model": "Ultra Cable", "type": "poly"},
+    {"id": "weiss-cannon-silverstring", "brand": "Weiss Cannon", "model": "Silverstring", "type": "poly"},
+    {"id": "weiss-cannon-scorpion", "brand": "Weiss Cannon", "model": "Scorpion", "type": "poly"},
+
+    {"id": "diadem-solstice-power", "brand": "Diadem", "model": "Solstice Power", "type": "poly"},
+    {"id": "diadem-solstice-black", "brand": "Diadem", "model": "Solstice Black", "type": "poly"},
+    {"id": "diadem-elite-xt", "brand": "Diadem", "model": "Elite XT", "type": "poly"},
+
+    {"id": "isospeed-cream", "brand": "Isospeed", "model": "Cream", "type": "poly"},
+    {"id": "isospeed-baseline", "brand": "Isospeed", "model": "Baseline", "type": "poly"},
+    {"id": "isospeed-black-fire", "brand": "Isospeed", "model": "Black Fire", "type": "poly"},
+
+    {"id": "tourna-big-hitter-silver", "brand": "Tourna", "model": "Big Hitter Silver", "type": "poly"},
+    {"id": "tourna-big-hitter-black-7", "brand": "Tourna", "model": "Big Hitter Black 7", "type": "poly"},
+    {"id": "tourna-big-hitter-blue-rough", "brand": "Tourna", "model": "Big Hitter Blue Rough", "type": "poly"},
+
+    {"id": "grapplesnake-tour-sniper", "brand": "Grapplesnake", "model": "Tour Sniper", "type": "poly"},
+    {"id": "grapplesnake-tour-m8", "brand": "Grapplesnake", "model": "Tour M8", "type": "poly"},
+    {"id": "grapplesnake-alpha", "brand": "Grapplesnake", "model": "Alpha", "type": "poly"},
+
+    {"id": "mayami-tour-hex", "brand": "Mayami", "model": "Tour Hex", "type": "poly"},
+    {"id": "mayami-big-spin", "brand": "Mayami", "model": "Big Spin", "type": "poly"}
   ]
 }
