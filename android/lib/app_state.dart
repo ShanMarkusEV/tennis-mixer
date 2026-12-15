@@ -87,9 +87,38 @@ class AppState extends ChangeNotifier {
     return s;
   }
 
+  // After a sign-out (also one the server forced) the account's sessions, notes and rackets leave this phone:
+  // they are on the server and come back on sign-in. Left here, an edit would be sent under a new guest
+  // account and refused. Unsaved edits stay.
+  static const _ownerKey = '10nis-owner';
+  final onAccountDrop = <VoidCallback>[];
+  bool accountDropped = false;
+
+  void _followOwner() {
+    final u = user;
+    if (u != null) {
+      if (!u.isAnonymous) _prefs.setString(_ownerKey, u.id);
+      return;
+    }
+    if (_prefs.getString(_ownerKey) == null) return;
+    _prefs.remove(_ownerKey);
+    diary = diary.where((p) => p.dirty).toList();
+    _prefs.setString(_diaryKey, jsonEncode(diary.map((p) => p.toLocal()).toList()));
+    accountDropped = true;
+    for (final f in onAccountDrop) {
+      f();
+    }
+  }
+
+  /// The server refuses the rows (42501: they belong to another account, or there is no sign-in). Trying
+  /// again every few seconds cannot help; the next change or sign-in tries again.
+  static bool refused(Object e) => e is PostgrestException && e.code == '42501';
+
   /// Call once Supabase is ready: follow sign-in changes and fetch the server's copy.
   void start() {
+    _followOwner();
     _authSub = _sb.auth.onAuthStateChange.listen((_) {
+      _followOwner();
       me = null;
       playRatings = null;
       levelWeek = null;
@@ -208,6 +237,7 @@ class AppState extends ChangeNotifier {
   Future<void> _sync() async {
     if (_syncing) return;
     _syncing = true;
+    var stop = false;
     try {
       if (!await ensureUser()) return;
       final dirty = diary.where((p) => p.dirty).toList();
@@ -231,9 +261,10 @@ class AppState extends ChangeNotifier {
       }
     } catch (e) {
       report('sync', e);
+      stop = refused(e);
     } finally {
       _syncing = false;
-      if (_hasUnsaved) {
+      if (_hasUnsaved && !stop) {
         _syncTimer?.cancel();
         _syncTimer = Timer(const Duration(seconds: 5), _sync);
       }

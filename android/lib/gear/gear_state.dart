@@ -23,6 +23,15 @@ class GearState extends ChangeNotifier {
       final c = _prefs.getString(_catKey);
       if (c != null) _setCat(jsonDecode(c) as Map<String, dynamic>);
     } catch (_) {}
+    app.onAccountDrop.add(_dropSynced);
+    if (app.accountDropped) _dropSynced();
+  }
+
+  /// After a sign-out: only rackets with unsaved edits stay on this phone.
+  void _dropSynced() {
+    rackets = rackets.where((r) => r['dirty'] == true).toList();
+    _store();
+    notifyListeners();
   }
 
   final AppState app;
@@ -121,6 +130,7 @@ class GearState extends ChangeNotifier {
   Future<void> _sync() async {
     if (_syncing) return;
     _syncing = true;
+    var stop = false;
     try {
       if (!await app.ensureUser()) return;
       final dirty = rackets.where((r) => r['dirty'] == true).toList();
@@ -133,9 +143,10 @@ class GearState extends ChangeNotifier {
       _store();
     } catch (e) {
       app.report('rackets', e);
+      stop = AppState.refused(e);
     } finally {
       _syncing = false;
-      if (rackets.any((r) => r['dirty'] == true)) {
+      if (!stop && rackets.any((r) => r['dirty'] == true)) {
         _timer?.cancel();
         _timer = Timer(const Duration(seconds: 5), _sync);
       }

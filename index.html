@@ -643,7 +643,7 @@ details.past .match{box-shadow:none}
 
 <script>
 // Bump with every release (also reported with usage counts, so we can see which versions are in use).
-const APP_VERSION = '0.15.2';
+const APP_VERSION = '0.15.3';
 const KEY = 'tennis-mixer-v1';
 // Where this visit came in (read before routing rewrites the address), for the "where do players come from" count.
 const ENTRY = {path: location.pathname, ref: document.referrer};
@@ -1403,6 +1403,10 @@ function queuePlaySync() {
 async function syncPlays() {
   if (!sb || !user || syncPlays.busy) return;
   syncPlays.busy = true;
+  // 42501: the server refuses the rows (they belong to another account, e.g. edited after a sign-out). Trying
+  // again every few seconds cannot help; the next change or sign-in tries again.
+  let refused = false;
+  const failed = (where, error) => { report(where, error.message); if (error.code === '42501') refused = true; };
   try {
     // Rackets first, so a session's racket is on the server before the session.
     const dirtyRackets = rackets.filter(r => r.dirty);
@@ -1412,7 +1416,7 @@ async function syncPlays() {
         restrings: r.restrings || [], created_at: r.created_at});
       const rows = dirtyRackets.map(row), sent = rows.map(r => JSON.stringify(r));
       const {error} = await sb.from('rackets').upsert(rows);
-      if (error) report('rackets', error.message);
+      if (error) failed('rackets', error);
       else {
         dirtyRackets.forEach((r, i) => { if (JSON.stringify(row(r)) === sent[i]) delete r.dirty; });
         try { localStorage.setItem(GEAR_KEY, JSON.stringify(rackets)); } catch (e) {}
@@ -1426,7 +1430,7 @@ async function syncPlays() {
         racket_id: (racket_ids && racket_ids[0]) || racket_id || null, racket_ids: racket_ids && racket_ids.length ? racket_ids : racket_id ? [racket_id] : null});
       const rows = dirty.map(row), sent = rows.map(r => JSON.stringify(r));
       const {error} = await sb.from('plays').upsert(rows);
-      if (error) report('plays', error.message);
+      if (error) failed('plays', error);
       else {
         // Only clear what was sent; a game added meanwhile stays dirty.
         dirty.forEach((p, i) => { if (JSON.stringify(row(p)) === sent[i]) delete p.dirty; });
@@ -1443,7 +1447,7 @@ async function syncPlays() {
         racket_ids: racket_ids && racket_ids.length ? racket_ids : null});
       const rows = dirtyCoachings.map(row), sent = rows.map(r => JSON.stringify(r));
       const {error} = await sb.from('coach_sessions').upsert(rows);
-      if (error) report('coach_sessions', error.message);
+      if (error) failed('coach_sessions', error);
       else {
         dirtyCoachings.forEach((l, i) => { if (JSON.stringify(row(l)) === sent[i]) delete l.dirty; });
         try { localStorage.setItem(COACHING_KEY, JSON.stringify(coachings)); } catch (e) {}
@@ -1459,10 +1463,20 @@ async function syncPlays() {
     }
   } finally {
     syncPlays.busy = false;
-    if (diary.some(p => p.dirty) || coachings.some(l => l.dirty) || rackets.some(r => r.dirty)) { clearTimeout(queuePlaySync.t); queuePlaySync.t = setTimeout(syncPlays, 5000); }
+    if (!refused && (diary.some(p => p.dirty) || coachings.some(l => l.dirty) || rackets.some(r => r.dirty))) { clearTimeout(queuePlaySync.t); queuePlaySync.t = setTimeout(syncPlays, 5000); }
   }
 }
 window.addEventListener('online', queuePlaySync);
+// After a sign-out the account's sessions, notes and rackets leave this phone: they are on the server and come
+// back on sign-in. Left here, an edit would be sent under a new guest account and refused. Unsaved edits stay.
+const OWNER_KEY = '10nis-owner';
+function dropAccountCopy() {
+  diary = diary.filter(p => p.dirty); coachings = coachings.filter(l => l.dirty); rackets = rackets.filter(r => r.dirty);
+  try {
+    localStorage.setItem(DIARY_KEY, JSON.stringify(diary)); localStorage.setItem(COACHING_KEY, JSON.stringify(coachings));
+    localStorage.setItem(GEAR_KEY, JSON.stringify(rackets));
+  } catch (e) {}
+}
 // The server's copy (e.g. from another phone after Save to Google) joins the phone's; unsaved local edits win.
 async function loadPlays() {
   if (!sb || !user || loadPlays.busy) return;
@@ -4020,6 +4034,7 @@ async function deleteAccount() {
 }
 async function signOut() {
   await syncSession();
+  await syncPlays();
   await sb.auth.signOut();
   toast('Signed out');
 }
@@ -4665,6 +4680,11 @@ function viewJoin() {
 if (sb) sb.auth.onAuthStateChange((event, session) => {
   const was = user && user.id, wasAnon = isAnon();
   user = session ? session.user : null;
+  // Only a real sign-out (also one the server forced) drops the phone's copy, not a failed refresh while offline.
+  try {
+    if (user && !user.is_anonymous) localStorage.setItem(OWNER_KEY, user.id);
+    else if (event === 'SIGNED_OUT' && localStorage.getItem(OWNER_KEY)) { localStorage.removeItem(OWNER_KEY); dropAccountCopy(); }
+  } catch (e) {}
   authReady();
   // Supabase also reports SIGNED_IN when it restores a saved login on page load, so only count a sign-in
   // the user just did (Google button, or coming back from the Google redirect).

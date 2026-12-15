@@ -35,7 +35,17 @@ class CoachingState extends ChangeNotifier {
     // Follow the account: a sign-in brings that account's notes, and anything unsent goes up.
     app.addListener(s._onApp);
     s._onApp();
+    app.onAccountDrop.add(s._dropSynced);
+    if (app.accountDropped) s._dropSynced();
     return s;
+  }
+
+  /// After a sign-out: only notes with unsaved edits stay on this phone.
+  void _dropSynced() {
+    list = list.where((l) => l['dirty'] == true).toList();
+    _loadedFor = null;
+    _store();
+    notifyListeners();
   }
 
   void _onApp() {
@@ -95,6 +105,7 @@ class CoachingState extends ChangeNotifier {
   Future<void> _sync() async {
     if (_syncing) return;
     _syncing = true;
+    var stop = false;
     try {
       if (!await app.ensureUser()) return;
       final dirty = list.where((l) => l['dirty'] == true).toList();
@@ -107,9 +118,10 @@ class CoachingState extends ChangeNotifier {
       _store();
     } catch (e) {
       app.report('coach_sessions', e);
+      stop = AppState.refused(e);
     } finally {
       _syncing = false;
-      if (list.any((l) => l['dirty'] == true)) {
+      if (!stop && list.any((l) => l['dirty'] == true)) {
         _timer?.cancel();
         _timer = Timer(const Duration(seconds: 5), _sync);
       }
