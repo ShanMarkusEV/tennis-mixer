@@ -197,9 +197,12 @@ int levelBand(num score) => score < 2.5 ? 1 : score < 4 ? 2 : score < 5.5 ? 3 : 
 
 List<String> get winToast => isId ? _winToastId : _winToastEn;
 List<String> get lossToast => isId ? _lossToastId : _lossToastEn;
+List<String> get drawToast => isId ? _drawToastId : _drawToastEn;
 
 const _winToastId = ['Mantap! 🔥', 'Game kamu! 💪', 'Keren, lanjut! 🎾', 'Gas terus! 🚀'];
 const _winToastEn = ['Nice! 🔥', 'Your game! 💪', 'Great, keep going! 🎾', 'Keep it up! 🚀'];
+const _drawToastId = ['Imbang! 🤝', 'Sama kuat! ⚖️', 'Seri, lanjut game berikutnya! 🎾'];
+const _drawToastEn = ['A draw! 🤝', 'Evenly matched! ⚖️', 'A draw, on to the next game! 🎾'];
 const _lossToastId = ['Gapapa, game berikutnya! 💪', 'Tarik napas, reset. 🙌', 'Belajar dari yang ini, lanjut! 🎾'];
 const _lossToastEn = ['No worries, next game! 💪', 'Breathe, reset. 🙌', 'Learn from this one, move on! 🎾'];
 

@@ -33,9 +33,20 @@ const _tagsEn = <String, ({String bad, String good})>{
   'fisik': (bad: 'Fitness/tired', good: 'Stamina'),
 };
 
-typedef WinLoss = ({int w, int l});
+typedef WinLoss = ({int w, int l, int d});
 
-WinLoss winLoss(List<Game> games) => (w: games.where((g) => g.res == 'W').length, l: games.where((g) => g.res == 'L').length);
+WinLoss winLoss(List<Game> games) => (
+      w: games.where((g) => g.res == 'W').length,
+      l: games.where((g) => g.res == 'L').length,
+      d: games.where((g) => g.res == 'D').length,
+    );
+
+/// "3 menang, 1 seri, 2 kalah" / "3 won, 1 drawn, 2 lost"; the draws only when there are some.
+String wlText(WinLoss r) => t('${r.w} menang${r.d > 0 ? ', ${r.d} seri' : ''}, ${r.l} kalah',
+    '${r.w} won${r.d > 0 ? ', ${r.d} drawn' : ''}, ${r.l} lost');
+
+/// The result a score says: more games won = 'W', fewer = 'L', the same = 'D'.
+String scoreRes(int me, int opp) => me > opp ? 'W' : me < opp ? 'L' : 'D';
 
 /// How many of the latest games in a row had the same result, and which result.
 ({int n, String? res}) streakOf(List<Game> games) {
@@ -48,14 +59,13 @@ WinLoss winLoss(List<Game> games) => (w: games.where((g) => g.res == 'W').length
   return (n: n, res: last);
 }
 
-enum ScoreCheck { none, ok, tie, mismatch }
+enum ScoreCheck { none, ok, mismatch }
 
-/// The score has to agree with the result picked: no draws, and the winner has more games. 0-0 = no score.
+/// The score has to agree with the result picked: the winner has more games, a draw has the same. 0-0 = no score.
 ScoreCheck scoreCheck(String res, int? me, int? opp) {
   final m = me ?? 0, o = opp ?? 0;
   if (m == 0 && o == 0) return ScoreCheck.none;
-  if (m == o) return ScoreCheck.tie;
-  return (m > o) == (res == 'W') ? ScoreCheck.ok : ScoreCheck.mismatch;
+  return scoreRes(m, o) == res ? ScoreCheck.ok : ScoreCheck.mismatch;
 }
 
 /// Something that carries tags: a session's own note, or a game logged before tags moved to the session.
@@ -90,8 +100,15 @@ String fmtDelta(double d) => '${d > 0 ? '+' : d < 0 ? '−' : '±'}${d.abs().toS
 
 /// The summary headline and line, by how the session went. Same session, same headline: the choice comes from
 /// the session id, so the page and the shared picture match.
-({String h, String p}) praise(int w, int l, String id) {
+({String h, String p}) praise(int w, int l, String id, [int d = 0]) {
   String pick(List<String> a) => a[(int.tryParse(id.length >= 4 ? id.substring(0, 4) : '', radix: 16) ?? 0) % a.length];
+  if (w == 0 && l == 0 && d > 0) {
+    return (
+      h: t('Sama kuat! 🤝', 'Evenly matched! 🤝'),
+      p: t('$d game, semuanya seri. Tipis banget, satu poin lagi bisa jadi menang.',
+          '${d == 1 ? '1 game, a draw' : '$d games, all draws'}. So close, one more point could make it a win.')
+    );
+  }
   if (w == 0 && l == 0) {
     return (
       h: t('Sesi tercatat', 'Session logged'),

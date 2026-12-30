@@ -48,7 +48,7 @@ class WearBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.c, w = wearOf(r, gear.hoursPerWeek);
+    final c = context.c, w = gear.wear(r);
     if (w == null) {
       return Padding(
           padding: const EdgeInsets.only(top: 12), child: Muted(t('Tanggal pasang senar belum diisi.', 'The stringing date is not filled in yet.'), size: 13));
@@ -67,6 +67,8 @@ class WearBlock extends StatelessWidget {
             t('~${fmtNum(w.hrs)} / ${w.life.h} jam main · dipasang ${shortDay(r['strung_on'] as String)} (${agoText(w.days)})',
                 '~${fmtNum(w.hrs)} / ${w.life.h} hours played · strung ${shortDay(r['strung_on'] as String)} (${agoText(w.days)})'),
             size: 12.5),
+        if (w.sessions > 0 && w.share < 1)
+          Muted(t('Dipakai di ${(w.share * 100).round()}% sesi sejak pasang senar', 'Used in ${(w.share * 100).round()}% of sessions since stringing'), size: 12.5),
         if (tip.isNotEmpty) Muted(tip, size: 12.5),
       ]),
     );
@@ -142,7 +144,7 @@ class _GearScreenState extends State<GearScreen> {
                     const Icon(Icons.arrow_forward, size: 20),
                   ]),
                   WearBlock(gear, r),
-                  if (wearOf(r, gear.hoursPerWeek)?.level == 'red')
+                  if (gear.wear(r)?.level == 'red')
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
                       child: SoftButton(label: t('Pasang senar baru', 'New strings'), icon: Icons.sports_tennis, onPressed: () => _openForm(context, gear, 'string', r['id'] as String)),
@@ -180,7 +182,7 @@ class GearDetailScreen extends StatelessWidget {
         builder: (context, _) {
           final r = gear.byId(id), c = context.c;
           if (r == null) return Scaffold(body: AppPage(children: [TitleText(t('Raket tidak ditemukan', 'Racket not found'))]));
-          final spec = gear.catItem(true, r['model_id'] as String?), w = wearOf(r, gear.hoursPerWeek);
+          final spec = gear.catItem(true, r['model_id'] as String?), w = gear.wear(r);
           final hist = [for (final s in (r['restrings'] as List?) ?? const []) Racket.from(s as Map)];
           final specs = spec == null
               ? ''

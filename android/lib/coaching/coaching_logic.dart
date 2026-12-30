@@ -4,6 +4,7 @@
 // Plain Dart, no Flutter. No duration or timer: only the day.
 import '../diary/content.dart';
 import '../diary/logic.dart';
+import '../diary/models.dart' show idsOf;
 import '../l10n.dart';
 
 typedef Coaching = Map<String, dynamic>;
@@ -126,6 +127,8 @@ Coaching? applyCoachingForm(Map<String, dynamic> f, Coaching? old, {DateTime? no
     'feel': feelText.containsKey(f['feel']) ? f['feel'] : null,
     'note': note,
     'pr_tries': (old?['pr_tries'] as num?)?.toInt() ?? 0,
+    // Only when known: a note saved by an older app version has no list and must not wipe the web's.
+    if (f.containsKey('racket_ids')) 'racket_ids': idsOf(f['racket_ids']).take(5).toList(),
     'created_at': old?['created_at'] ?? at.toUtc().toIso8601String(),
     'dirty': true,
   };
@@ -147,5 +150,6 @@ Map<String, dynamic> coachingRow(Coaching l) {
     'feel': orNull(l['feel']),
     'note': orNull(l['note']),
     'pr_tries': (l['pr_tries'] as num?)?.toInt() ?? 0,
+    if (l.containsKey('racket_ids')) 'racket_ids': idsOf(l['racket_ids']).isEmpty ? null : idsOf(l['racket_ids']),
   };
 }

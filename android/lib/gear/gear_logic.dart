@@ -82,18 +82,36 @@ String agoText(int days) {
               : t('${days ~/ 30} bulan lalu', en(days ~/ 30, 'month'));
 }
 
-typedef Wear = ({int hrs, int days, ({int h, int w}) life, double pct, String level});
+typedef Wear = ({int hrs, int days, ({int h, int w}) life, double pct, String level, double share, int sessions});
 
-/// String wear is estimated, never timed: weeks since stringing × the hours played in a usual week, or the
-/// weeks alone (strings go dead in the bag too), whichever is further along.
-Wear? wearOf(Racket r, int hoursPerWeek, [DateTime? now]) {
+/// One finished session or coaching note: the rackets it names and its day (YYYY-MM-DD, this phone's day).
+typedef RacketUse = ({List<String> ids, String day});
+
+/// This racket's share of the play since it was strung (same as the web's racketShare): each session or
+/// coaching note that names rackets counts once, split evenly between its rackets. Ones without rackets are
+/// left out. Nothing named yet: all of it.
+({double share, int sessions}) racketShare(Racket r, Iterable<RacketUse> uses) {
+  final on = '${r['strung_on'] ?? ''}', id = r['id'];
+  var mine = 0.0, all = 0;
+  for (final u in uses) {
+    if (u.ids.isEmpty || u.day.compareTo(on) < 0) continue;
+    all++;
+    if (u.ids.contains(id)) mine += 1 / u.ids.length;
+  }
+  return (share: all > 0 ? mine / all : 1.0, sessions: all);
+}
+
+/// String wear is estimated, never timed: weeks since stringing × the hours played in a usual week × this
+/// racket's share of the sessions, or the weeks alone (strings go dead in the bag too), whichever is further along.
+Wear? wearOf(Racket r, int hoursPerWeek, {DateTime? now, Iterable<RacketUse> uses = const []}) {
   final on = r['strung_on'] as String?;
   final since = on == null ? null : DateTime.tryParse('${on}T00:00:00');
   if (since == null) return null;
+  final sh = racketShare(r, uses);
   final ms = (now ?? DateTime.now()).difference(since).inMilliseconds;
-  final days = ms <= 0 ? 0 : ms ~/ 864e5, life = lifeOf(r), hrs = (days / 7 * hoursPerWeek).round();
+  final days = ms <= 0 ? 0 : ms ~/ 864e5, life = lifeOf(r), hrs = (days / 7 * hoursPerWeek * sh.share).round();
   final a = hrs / life.h, b = days / 7 / life.w, pct = a > b ? a : b;
-  return (hrs: hrs, days: days, life: life, pct: pct, level: pct >= 1 ? 'red' : pct >= .8 ? 'amber' : 'ok');
+  return (hrs: hrs, days: days, life: life, pct: pct, level: pct >= 1 ? 'red' : pct >= .8 ? 'amber' : 'ok', share: sh.share, sessions: sh.sessions);
 }
 
 String wearMessage(String level) => level == 'red'

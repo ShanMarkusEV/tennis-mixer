@@ -8,6 +8,7 @@ import '../app_state.dart';
 import '../diary/content.dart';
 import '../diary/logic.dart';
 import '../diary/models.dart';
+import '../gear/racket_chips.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -46,7 +47,7 @@ class _GameSheetState extends State<_GameSheet> {
   late String? res = old?.res;
   late int? me = old?.me, opp = old?.opp;
   int step = 0;
-  ({bool won, String head, String sub, String tip})? done;
+  ({String res, String head, String sub, String tip})? done;
 
   void _close([String? msg]) {
     Navigator.of(context).pop();
@@ -69,13 +70,47 @@ class _GameSheetState extends State<_GameSheet> {
     if (old != null || !p.open) return _close(t('Tersimpan', 'Saved'));
     widget.state.track('play_game', {'res': res});
     final st = streakOf(p.games), r = winLoss(p.games), bad = p.bad.firstOrNull, won = res == 'W';
+    final run = st.n >= 2 && st.res != 'D'; // a run of draws is not a streak worth naming
     setState(() => done = (
-          won: won,
-          head: _pick(won ? winToast : lossToast),
-          sub: t('Game $num tercatat · ${r.w} menang, ${r.l} kalah${st.n >= 2 ? ' · ${st.n} ${st.res == 'W' ? 'menang' : 'kalah'} beruntun' : ''}',
-              'Game $num logged · ${r.w} won, ${r.l} lost${st.n >= 2 ? ' · ${st.n} ${st.res == 'W' ? 'wins' : 'losses'} in a row' : ''}'),
+          res: res!,
+          head: _pick(won ? winToast : res == 'D' ? drawToast : lossToast),
+          sub: t('Game $num tercatat · ${wlText(r)}${run ? ' · ${st.n} ${st.res == 'W' ? 'menang' : 'kalah'} beruntun' : ''}',
+              'Game $num logged · ${wlText(r)}${run ? ' · ${st.n} ${st.res == 'W' ? 'wins' : 'losses'} in a row' : ''}'),
           tip: bad != null ? '${tags[bad]!.bad}: ${coach[bad]!.cue}' : (won ? '' : _pick(tips)),
         ));
+  }
+
+  // 'Menang' / 'Win', 'Kalah' / 'Loss', 'Seri' / 'Draw'.
+  String _resName(String r) => r == 'W' ? t('Menang', 'Win') : r == 'D' ? t('Seri', 'Draw') : t('Kalah', 'Loss');
+
+  // One result button. The draw is the smaller, full-width one under Win and Loss, like the web.
+  Widget _resButton(String r, String emoji, String label, Color color, {bool small = false}) {
+    final c = context.c, on = res == r;
+    return Material(
+      color: on ? color.withValues(alpha: .25) : c.surface2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: on ? color : c.edge, width: 2)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() {
+          res = r;
+          step = 1;
+        }),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: small ? 14 : 26),
+          child: small
+              ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(emoji, style: const TextStyle(fontSize: 24)),
+                  const SizedBox(width: 8),
+                  Text(label, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                ])
+              : Column(children: [
+                  Text(emoji, style: const TextStyle(fontSize: 34)),
+                  const SizedBox(height: 6),
+                  Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                ]),
+        ),
+      ),
+    );
   }
 
   Future<void> _delete() async {
@@ -98,7 +133,7 @@ class _GameSheetState extends State<_GameSheet> {
     Widget body;
     if (d != null) {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(d.won ? '🔥' : '💪', style: const TextStyle(fontSize: 56)),
+        Text(d.res == 'W' ? '🔥' : d.res == 'D' ? '🤝' : '💪', style: const TextStyle(fontSize: 56)),
         const SizedBox(height: 8),
         Text(d.head, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
@@ -121,36 +156,16 @@ class _GameSheetState extends State<_GameSheet> {
         Text(t('Game $num: hasilnya?', 'Game $num: the result?'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
         const SizedBox(height: 16),
         Row(children: [
-          for (final (r, emoji, label) in [('W', '✅', t('Menang', 'Win')), ('L', '❌', t('Kalah', 'Loss'))]) ...[
-            if (r == 'L') const SizedBox(width: 12),
-            Expanded(
-              child: Material(
-                color: res == r ? (r == 'W' ? c.green : c.warn).withValues(alpha: .25) : c.surface2,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18), side: BorderSide(color: res == r ? (r == 'W' ? c.green : c.warn) : c.edge, width: 2)),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => setState(() {
-                    res = r;
-                    step = 1;
-                  }),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 26),
-                    child: Column(children: [
-                      Text(emoji, style: const TextStyle(fontSize: 34)),
-                      const SizedBox(height: 6),
-                      Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-          ],
+          Expanded(child: _resButton('W', '✅', t('Menang', 'Win'), c.green)),
+          const SizedBox(width: 12),
+          Expanded(child: _resButton('L', '❌', t('Kalah', 'Loss'), c.warn)),
         ]),
+        const SizedBox(height: 12),
+        _resButton('D', '🤝', t('Seri', 'Draw'), c.court, small: true),
       ]);
     } else {
-      final chk = scoreCheck(res!, me, opp), lbl = res == 'W' ? t('Menang', 'Win') : t('Kalah', 'Loss');
-      final blocked = chk == ScoreCheck.tie || chk == ScoreCheck.mismatch;
+      final chk = scoreCheck(res!, me, opp), lbl = _resName(res!);
+      final blocked = chk == ScoreCheck.mismatch;
       Widget stepper(String who, int? v, void Function(int) set) => Expanded(
             child: Column(children: [
               Muted(who, size: 13),
@@ -173,12 +188,12 @@ class _GameSheetState extends State<_GameSheet> {
         const SizedBox(height: 16),
         Row(children: [stepper(t('Kamu', 'You'), me, (v) => setScore(true, v)), stepper(t('Lawan', 'Opponent'), opp, (v) => setScore(false, v))]),
         const SizedBox(height: 12),
-        if (chk == ScoreCheck.tie)
-          Text(t('Skornya seri. Di tenis harus ada yang menang, cek lagi skornya.', 'The score is a tie. In tennis someone has to win, check the score again.'), style: TextStyle(color: c.warn, fontWeight: FontWeight.w700))
-        else if (chk == ScoreCheck.mismatch) ...[
+        if (chk == ScoreCheck.mismatch) ...[
           Text(t('Kamu pilih $lbl, tapi skornya $me-$opp.', 'You picked $lbl, but the score is $me-$opp.'), style: TextStyle(color: c.warn, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
-          SoftButton(label: t('Ganti jadi ${res == 'W' ? 'Kalah' : 'Menang'}', 'Change to ${res == 'W' ? 'Loss' : 'Win'}'), onPressed: () => setState(() => res = res == 'W' ? 'L' : 'W')),
+          SoftButton(
+              label: t('Ganti jadi ${_resName(scoreRes(me ?? 0, opp ?? 0))}', 'Change to ${_resName(scoreRes(me ?? 0, opp ?? 0))}'),
+              onPressed: () => setState(() => res = scoreRes(me ?? 0, opp ?? 0))),
         ] else if (chk == ScoreCheck.ok)
           Text('✓ $lbl $me-$opp', style: TextStyle(color: c.green, fontWeight: FontWeight.w800)),
         const SizedBox(height: 14),
@@ -226,6 +241,8 @@ class _NotesSheet extends StatefulWidget {
 
 class _NotesSheetState extends State<_NotesSheet> {
   late final good = [...widget.play.good], bad = [...widget.play.bad];
+  late final rackets = widget.state.gear?.inBag(widget.play.racketIds) ?? [...widget.play.racketIds];
+  bool racketsTouched = false; // untouched: the session's rackets stay exactly as they were
   late String format = widget.play.format;
   late final note = TextEditingController(text: widget.play.lesson ?? '');
 
@@ -242,6 +259,12 @@ class _NotesSheetState extends State<_NotesSheet> {
       ..bad = bad
       ..format = format
       ..lesson = txt.isEmpty ? null : txt.substring(0, txt.length.clamp(0, 280));
+    if (racketsTouched) {
+      widget.play
+        ..racketIds = rackets
+        ..racketsKnown = true;
+      widget.state.gear?.rememberRackets(rackets);
+    }
     if (!widget.finishing) widget.state.touch(widget.play); // finishing: the caller saves once, with the end time
     Navigator.of(context).pop(true);
   }
@@ -283,8 +306,8 @@ class _NotesSheetState extends State<_NotesSheet> {
           Text(widget.finishing ? t('Selesai main', 'Finish playing') : t('Catatan sesi', 'Session notes'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
         ]),
         if (widget.finishing) Muted(
-              t('${p.games.length} game · ${r.w} menang, ${r.l} kalah. Semuanya opsional.',
-                  '${p.games.length} ${p.games.length == 1 ? 'game' : 'games'} · ${r.w} won, ${r.l} lost. All of it is optional.'),
+              t('${p.games.length} game · ${wlText(r)}. Semuanya opsional.',
+                  '${p.games.length} ${p.games.length == 1 ? 'game' : 'games'} · ${wlText(r)}. All of it is optional.'),
               size: 14),
         const SizedBox(height: 10),
         Seg(options: formatName, value: format, onChanged: (v) => setState(() => format = v)),
@@ -298,6 +321,16 @@ class _NotesSheetState extends State<_NotesSheet> {
         Muted(t('Pilih sampai 3. Ini bahan tips kamu.', 'Pick up to 3. Your tips come from these.')),
         const SizedBox(height: 8),
         _chips(bad, true),
+        if (widget.state.gear case final gear? when gear.rackets.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Text(t('🎾 Raket', '🎾 Rackets'), style: h),
+          Muted(t('Yang dipakai sesi ini. Boleh lebih dari satu.', 'The ones used in this session. You can pick more than one.')),
+          const SizedBox(height: 8),
+          RacketChips(gear: gear, selected: rackets, onToggle: (id) => setState(() {
+                    toggleId(rackets, id);
+                    racketsTouched = true;
+                  })),
+        ],
         const SizedBox(height: 18),
         Text(t('📝 Catatan', '📝 Notes'), style: h),
         Muted(t('Satu hal yang kamu pelajari, atau apa yang terjadi.', 'One thing you learned, or what happened.')),

@@ -134,7 +134,7 @@ class CoachingState extends ChangeNotifier {
     try {
       final data = await _sb
           .from('coach_sessions')
-          .select('id, held_on, coach, place, topics, cues, homework, target, feel, note, pr_tries, created_at')
+          .select('id, held_on, coach, place, topics, cues, homework, target, feel, note, pr_tries, racket_ids, created_at')
           .order('held_on', ascending: false)
           .limit(60);
       for (final row in data) {
@@ -153,8 +153,11 @@ class CoachingState extends ChangeNotifier {
   }
 
   /// Read a Kuyy or Reclub activity link through the site's /api/import. Returns the activity, or throws a
-  /// message to show.
-  Future<Map<String, dynamic>> readLink(String url) async {
+  /// message to show. [text] may be a whole invite message: the first https:// link in it is used.
+  /// [trackAs] null: the caller counts it.
+  Future<Map<String, dynamic>> readLink(String text, {String? trackAs = 'coaching'}) async {
+    final url = RegExp(r'https?://\S+').firstMatch(text)?[0];
+    if (url == null) throw t('Tempel link lengkap, mulai dengan https://', 'Paste the full link, starting with https://');
     Map<String, dynamic>? d;
     try {
       final r = await http.get(Uri.parse('$siteUrl/api/import?url=${Uri.encodeQueryComponent(url)}')).timeout(const Duration(seconds: 20));
@@ -168,7 +171,7 @@ class CoachingState extends ChangeNotifier {
           ? t('Link nggak bisa dibaca: ${d!['error']}', 'Could not read the link: ${d['error']}')
           : t('Link nggak bisa dibaca', 'Could not read the link');
     }
-    app.track('import', {'source': d['source'], 'kind': 'coaching'});
+    if (trackAs != null) app.track('import', {'source': d['source'], 'kind': trackAs});
     return d;
   }
 }

@@ -86,10 +86,11 @@ class Muted extends StatelessWidget {
 
 /// A row that opens something: a coloured pill or icon, a title, a line under it, an arrow.
 class PinBar extends StatelessWidget {
-  const PinBar({super.key, required this.leading, required this.title, this.subtitle, this.onTap, this.filled = false});
+  const PinBar({super.key, required this.leading, required this.title, this.subtitle, this.extra, this.onTap, this.filled = false});
   final Widget leading;
   final String title;
   final String? subtitle;
+  final String? extra; // one more line in the text colour, e.g. the rackets used ('' or null: none)
   final VoidCallback? onTap;
   final bool filled; // the court-blue version, for the session being played
 
@@ -114,6 +115,8 @@ class PinBar extends StatelessWidget {
                   Text(title, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: fg)),
                   if (subtitle != null)
                     Text(subtitle!, style: TextStyle(fontSize: 12.5, height: 1.35, color: filled ? Colors.white70 : c.muted)),
+                  if (extra != null && extra!.isNotEmpty)
+                    Text(extra!, style: TextStyle(fontSize: 12.5, height: 1.35, fontWeight: FontWeight.w600, color: fg)),
                 ]),
               ),
               Icon(Icons.arrow_forward, size: 20, color: filled ? Palette.lime : fg),
@@ -125,18 +128,18 @@ class PinBar extends StatelessWidget {
   }
 }
 
-/// "3–1" on green when the session was won overall, on orange when not.
+/// "3–1" on green when the session was won overall, on orange when not; a drawn game is court blue.
 class ResultPill extends StatelessWidget {
-  const ResultPill(this.text, {super.key, required this.won});
+  const ResultPill(this.text, {super.key, required this.won, this.drawn = false});
   final String text;
-  final bool won;
+  final bool won, drawn;
   @override
   Widget build(BuildContext context) => Container(
         constraints: const BoxConstraints(minWidth: 38),
         height: 30,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: won ? context.c.green : context.c.warn, borderRadius: BorderRadius.circular(9)),
+        decoration: BoxDecoration(color: drawn ? context.c.court : won ? context.c.green : context.c.warn, borderRadius: BorderRadius.circular(9)),
         child: Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
       );
 }

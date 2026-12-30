@@ -47,6 +47,7 @@ class BerandaScreen extends StatelessWidget {
         leading: const CoachPill(),
         title: coachingRowTitle(l),
         subtitle: coachingRowSub(l),
+        extra: state.gear?.racketLine(idsOf(l['racket_ids'])),
         onTap: () => openCoaching(context, coaching, l['id'] as String),
       );
     }
@@ -54,7 +55,8 @@ class BerandaScreen extends StatelessWidget {
     return PinBar(
       leading: ResultPill('${r.w}–${r.l}', won: r.w >= r.l && r.w > 0),
       title: '${idDay(p.startedAt)}${p.place != null ? ' · ${p.place}' : ''}',
-      subtitle: '${p.games.length} ${t('game', p.games.length == 1 ? 'game' : 'games')}${b != null ? ' · ${t('kurang', 'needs work')}: ${tags[b.t]!.bad}' : ''}',
+      subtitle: '${p.games.length} ${t('game', p.games.length == 1 ? 'game' : 'games')}${r.d > 0 ? ' · ${r.d} ${t('seri', r.d == 1 ? 'draw' : 'draws')}' : ''}${b != null ? ' · ${t('kurang', 'needs work')}: ${tags[b.t]!.bad}' : ''}',
+      extra: state.gear?.racketLine(p.racketIds),
       onTap: () => onOpenSummary(p),
     );
   }
@@ -86,7 +88,7 @@ class BerandaScreen extends StatelessWidget {
           leading: const Icon(Icons.sports_tennis, color: Palette.lime),
           title: (() {
             final r = winLoss(op.games);
-            return t('Lagi main · ${r.w} menang, ${r.l} kalah', 'Playing · ${r.w} won, ${r.l} lost');
+            return '${t('Lagi main', 'Playing')} · ${wlText(r)}';
           })(),
           subtitle: t('Mulai ${idTime(op.startedAt)}${op.place != null ? ' · ${op.place}' : ''} · tap untuk catat game',
               'Started ${idTime(op.startedAt)}${op.place != null ? ' · ${op.place}' : ''} · tap to log a game'),

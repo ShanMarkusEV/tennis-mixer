@@ -27,6 +27,7 @@ Future<void> main() async {
   final gear = await GearState.load(state);
   await CanStore.init();
   final coaching = await CoachingState.load(state);
+  gear.coachings = () => coaching.list;
   state.track('open');
   runApp(TennisApp(state: state, gear: gear, coaching: coaching));
 }

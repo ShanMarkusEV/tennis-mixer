@@ -8,6 +8,9 @@ import 'package:uuid/uuid.dart';
 import '../cans/can_widgets.dart';
 import '../diary/content.dart';
 import '../diary/logic.dart';
+import '../diary/models.dart' show idsOf, toggleId;
+import '../gear/gear_logic.dart' show racketName;
+import '../gear/racket_chips.dart';
 import '../l10n.dart';
 import '../latihan/latihan.dart';
 import '../theme.dart';
@@ -17,8 +20,8 @@ import 'coaching_state.dart';
 
 String coachDay(Coaching l) => DateFormat('EEE, d MMM', dateLocale).format(coachingNoon(l));
 
-void openCoachingForm(BuildContext context, CoachingState st, [String? id]) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CoachingFormScreen(st: st, id: id)));
+void openCoachingForm(BuildContext context, CoachingState st, [String? id, Map<String, dynamic>? fromLink]) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CoachingFormScreen(st: st, id: id, fromLink: fromLink)));
 void openCoaching(BuildContext context, CoachingState st, String id) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => CoachingDetailScreen(st: st, id: id)));
 
@@ -163,6 +166,23 @@ class CoachingDetailScreen extends StatelessWidget {
               ],
               if (l['target'] != null) ...[SectionHead(t('🎯 Target coaching berikutnya', '🎯 Target for the next coaching')), text(l['target'])],
               if (l['note'] != null) ...[SectionHead(t('Catatan', 'Notes')), text(l['note'])],
+              if (st.app.gear case final gear? when gear.rackets.isNotEmpty) ...[
+                SectionHead(t('🎾 Raket yang dipakai', '🎾 Rackets used')),
+                (() {
+                  final names = [for (final rid in gear.inBag(idsOf(l['racket_ids']))) racketName(gear.byId(rid)!)];
+                  return AppCard(
+                    onTap: () => openCoachingForm(context, st, id),
+                    child: Row(children: [
+                      Expanded(
+                        child: names.isEmpty
+                            ? Muted(t('Belum dipilih.', 'Not picked yet.'), size: 15)
+                            : Text(names.join(' · '), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                      ),
+                      Text(names.isEmpty ? t('Pilih', 'Pick') : t('Ubah', 'Change'), style: TextStyle(color: context.c.court, fontWeight: FontWeight.w800)),
+                    ]),
+                  );
+                })(),
+              ],
               if (learn.isNotEmpty) ...[
                 SectionHead(t('Pelajari lagi', 'Learn more')),
                 for (final k in learn)
@@ -188,9 +208,10 @@ class CoachingDetailScreen extends StatelessWidget {
 
 // ---------- writing or changing a note ----------
 class CoachingFormScreen extends StatefulWidget {
-  const CoachingFormScreen({super.key, required this.st, this.id});
+  const CoachingFormScreen({super.key, required this.st, this.id, this.fromLink});
   final CoachingState st;
   final String? id; // null: a new note
+  final Map<String, dynamic>? fromLink; // a new note started from a Kuyy/Reclub link on Mulai main: what /api/import read
   @override
   State<CoachingFormScreen> createState() => _CoachingFormScreenState();
 }
@@ -200,12 +221,49 @@ class _CoachingFormScreenState extends State<CoachingFormScreen> {
   late String heldOn = old?['held_on'] as String? ?? DateFormat('yyyy-MM-dd').format(DateTime.now());
   late final List<String> topics = old == null ? [] : topicsOf(old!);
   late int? feel = (old?['feel'] as num?)?.toInt();
+  // The rackets used: the note's own, or for a new note the ones picked last time.
+  late final List<String> rackets = (() {
+    final gear = widget.st.app.gear;
+    // No rackets on this phone (yet): keep the note's own list untouched rather than wipe it.
+    if (old != null) return gear != null && gear.rackets.isNotEmpty ? gear.inBag(idsOf(old!['racket_ids'])) : idsOf(old!['racket_ids']);
+    return gear?.lastRackets ?? <String>[];
+  })();
+  bool racketsTouched = false;
   bool reading = false;
 
   TextEditingController _c(Object? v) => TextEditingController(text: '${v ?? ''}');
   late final link = _c(''), coachName = _c(old == null ? widget.st.lastCoach : old!['coach']), place = _c(old?['place']);
   late final cue1 = _c(old == null ? '' : cuesOf(old!).elementAtOrNull(0)), cue2 = _c(old == null ? '' : cuesOf(old!).elementAtOrNull(1));
   late final homework = _c(old?['homework']), target = _c(old?['target']), note = _c(old?['note']);
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.fromLink;
+    if (d != null) {
+      final got = _applyImport(d);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          toast(context, got.isEmpty ? t('Link ${d['source']} terbaca', 'The ${d['source']} link was read') : t('Diisi dari ${d['source']}: ${got.join(', ')}', 'Filled from ${d['source']}: ${got.join(', ')}'));
+        }
+      });
+    }
+  }
+
+  // Put what /api/import read into the form fields. Returns what was filled, in words.
+  List<String> _applyImport(Map<String, dynamic> d) {
+    final f = <String, dynamic>{'topics': topics, 'note': note.text};
+    final got = fillFromImport(f, d);
+    if (f['held_on'] != null) heldOn = f['held_on'] as String;
+    if (f['place'] != null) place.text = f['place'] as String;
+    if (f['coach'] != null) coachName.text = f['coach'] as String;
+    final filled = [for (final x in f['topics'] as List) '$x'];
+    topics
+      ..clear()
+      ..addAll(filled);
+    note.text = '${f['note'] ?? ''}';
+    return got;
+  }
 
   @override
   void dispose() {
@@ -237,24 +295,14 @@ class _CoachingFormScreenState extends State<CoachingFormScreen> {
 
   Future<void> _fill() async {
     final url = link.text.trim();
-    if (!RegExp(r'^https?://\S+$').hasMatch(url)) return toast(context, t('Tempel link lengkap, mulai dengan https://', 'Paste the full link, starting with https://'));
+    if (!RegExp(r'https?://\S+').hasMatch(url)) return toast(context, t('Tempel link lengkap, mulai dengan https://', 'Paste the full link, starting with https://'));
     FocusScope.of(context).unfocus();
     setState(() => reading = true);
     try {
       final d = await widget.st.readLink(url);
       if (!mounted) return;
-      final f = <String, dynamic>{'topics': topics, 'note': note.text};
-      final got = fillFromImport(f, d);
-      setState(() {
-        if (f['held_on'] != null) heldOn = f['held_on'] as String;
-        if (f['place'] != null) place.text = f['place'] as String;
-        if (f['coach'] != null) coachName.text = f['coach'] as String;
-        final filled = [for (final x in f['topics'] as List) '$x'];
-        topics
-          ..clear()
-          ..addAll(filled);
-        note.text = '${f['note'] ?? ''}';
-      });
+      late final List<String> got;
+      setState(() => got = _applyImport(d));
       toast(
           context,
           got.isEmpty
@@ -280,8 +328,11 @@ class _CoachingFormScreenState extends State<CoachingFormScreen> {
       'target': target.text,
       'feel': feel,
       'note': note.text,
+      // A new note, a note that already has a list, or one the player picked rackets for. Otherwise left alone.
+      if (old == null || old!.containsKey('racket_ids') || racketsTouched) 'racket_ids': rackets,
     }, old);
     if (row == null) return toast(context, t('Pilih yang dilatih atau tulis kata kunci dari pelatih dulu', "Pick what you practiced or write the coach's cue words first"));
+    if (row.containsKey('racket_ids')) st.app.gear?.rememberRackets(rackets);
     final before = CanStore.now(st.app, st.list, withoutCoaching: row['id'] as String);
     st.save(row);
     HapticFeedback.heavyImpact(); // a firm buzz: the note is saved
@@ -366,6 +417,20 @@ class _CoachingFormScreenState extends State<CoachingFormScreen> {
             const SizedBox(height: 12),
             _field(t('Tempat', 'Place'),
                 TextField(controller: place, maxLength: 120, textCapitalization: TextCapitalization.words, decoration: _dec(t('Contoh: Senayan', 'Example: Senayan')))),
+            if (widget.st.app.gear case final gear? when gear.rackets.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: _field(t('Raket yang dipakai', 'Rackets used'),
+                    RacketChips(
+                        gear: gear,
+                        selected: rackets,
+                        onToggle: (id) => setState(() {
+                              toggleId(rackets, id);
+                              racketsTouched = true;
+                            }))),
+              ),
+            ],
           ]),
         ),
         SectionHead(t('Yang dilatih hari ini', 'What you practiced today')),

@@ -10,21 +10,33 @@ Play play(String id, String started, {String? ended, bool dirty = false, List<Ga
 void main() {
   setUpAll(() => lang.value = 'id');
 
-  test('winLoss counts wins and losses', () {
-    expect(winLoss([g('W'), g('L'), g('W')]), (w: 2, l: 1));
-    expect(winLoss([]), (w: 0, l: 0));
+  test('winLoss counts wins, losses and draws', () {
+    expect(winLoss([g('W'), g('L'), g('W')]), (w: 2, l: 1, d: 0));
+    expect(winLoss([g('W'), g('D'), g('L'), g('D')]), (w: 1, l: 1, d: 2));
+    expect(winLoss([]), (w: 0, l: 0, d: 0));
+  });
+
+  test('wlText names draws only when there are some', () {
+    expect(wlText((w: 3, l: 2, d: 0)), '3 menang, 2 kalah');
+    expect(wlText((w: 3, l: 2, d: 1)), '3 menang, 1 seri, 2 kalah');
   });
 
   test('streakOf counts the latest run', () {
     expect(streakOf([]), (n: 0, res: null));
     expect(streakOf([g('L'), g('W'), g('W')]), (n: 2, res: 'W'));
     expect(streakOf([g('W'), g('L')]), (n: 1, res: 'L'));
+    expect(streakOf([g('W'), g('W'), g('D')]), (n: 1, res: 'D')); // a draw ends a run of wins
   });
 
-  test('scoreCheck: no draws, and the winner has more games', () {
+  test('scoreCheck: the winner has more games, a draw the same', () {
     expect(scoreCheck('W', null, null), ScoreCheck.none);
     expect(scoreCheck('W', 0, 0), ScoreCheck.none);
-    expect(scoreCheck('W', 4, 4), ScoreCheck.tie);
+    expect(scoreCheck('W', 4, 4), ScoreCheck.mismatch);
+    expect(scoreCheck('D', 3, 3), ScoreCheck.ok);
+    expect(scoreCheck('D', 6, 4), ScoreCheck.mismatch);
+    expect(scoreRes(3, 3), 'D');
+    expect(scoreRes(6, 4), 'W');
+    expect(scoreRes(2, 6), 'L');
     expect(scoreCheck('W', 6, 4), ScoreCheck.ok);
     expect(scoreCheck('L', 4, 6), ScoreCheck.ok);
     expect(scoreCheck('W', 4, 6), ScoreCheck.mismatch);
@@ -67,6 +79,7 @@ void main() {
     expect(praise(4, 0, '4cea0821-0000').h, 'Sempurna! 🏆');
     expect(praise(4, 0, '4ceb0821-0000').h, 'Nggak terkalahkan hari ini! 🔥');
     expect(praise(0, 0, 'abcd').h, 'Sesi tercatat');
+    expect(praise(0, 0, 'abcd', 2).h, 'Sama kuat! 🤝');
     expect(praise(2, 2, 'abcd').h, 'Seimbang! ⚖️');
     expect(praise(3, 1, '4cea').p, 'Menang 3, kalah 1. Pertahankan yang jalan, perbaiki satu hal di bawah.');
   });
@@ -108,12 +121,44 @@ void main() {
     expect(out.map((p) => p.id), containsAll(['old-open', 'old-dirty']));
   });
 
+  test('rackets: racket_ids, else the older racket_id; both written back', () {
+    expect(Play.fromJson({'id': 'a', 'started_at': 's', 'racket_id': 'x'}).racketIds, ['x']);
+    final p = Play.fromJson({'id': 'a', 'started_at': 's', 'racket_id': 'x', 'racket_ids': ['y', 'x']});
+    expect(p.racketIds, ['y', 'x']);
+    expect(p.toRow()['racket_id'], 'y');
+    expect(p.toRow()['racket_ids'], ['y', 'x']);
+    final ids = <String>[];
+    for (final id in ['1', '2', '3', '4', '5', '6']) {
+      toggleId(ids, id);
+    }
+    expect(ids, ['1', '2', '3', '4', '5']); // at most 5
+    toggleId(ids, '2');
+    expect(ids, ['1', '3', '4', '5']);
+  });
+
+  test('a copy saved before racket_ids never sends a racket list, so the web picks stay', () {
+    final old = Play.fromJson({'id': 'a', 'started_at': 's', 'racket_id': 'x', 'dirty': true});
+    expect(old.racketsKnown, false);
+    expect(old.toRow().containsKey('racket_ids'), false);
+    expect(old.toRow()['racket_id'], 'x'); // the same as the older app sent
+    // After a round trip through the phone's storage it is still unknown.
+    expect(Play.fromJson(old.toLocal()).toRow().containsKey('racket_ids'), false);
+    // Read from the server (racket_ids selected, even when null): known.
+    final server = Play.fromJson({'id': 'a', 'started_at': 's', 'racket_id': null, 'racket_ids': null});
+    expect(server.toRow()['racket_ids'], null);
+    expect(server.toRow().containsKey('racket_ids'), true);
+    // A new session started on this phone: known.
+    expect(Play(id: 'b', startedAt: 's').toRow().containsKey('racket_ids'), true);
+  });
+
   test('Play row matches what the web app sends', () {
     final p = Play.fromJson({
       'id': 'a', 'started_at': 's', 'ended_at': null, 'place': '', 'format': 'weird', 'lesson': '',
       'games': [
         {'at': 't', 'res': 'W', 'me': 6, 'opp': 4, 'note': 'old note', 'good': ['servis']},
         {'at': 't', 'res': 'L', 'me': null, 'opp': null},
+        {'at': 't', 'res': 'D', 'me': 3, 'opp': 3},
+        {'at': 't', 'res': '?', 'me': null, 'opp': null},
       ],
       'good': null, 'bad': ['backhand'], 'dirty': true,
     });
@@ -124,6 +169,8 @@ void main() {
       'id': 'a', 'started_at': 's', 'ended_at': null, 'place': null,
       'games': [
         {'at': 't', 'res': 'W', 'me': 6, 'opp': 4, 'good': ['servis'], 'note': 'old note'},
+        {'at': 't', 'res': 'L', 'me': null, 'opp': null},
+        {'at': 't', 'res': 'D', 'me': 3, 'opp': 3},
         {'at': 't', 'res': 'L', 'me': null, 'opp': null},
       ],
       'lesson': null, 'format': 'single', 'good': null, 'bad': ['backhand'], 'racket_id': null,

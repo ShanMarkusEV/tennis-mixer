@@ -128,3 +128,21 @@ Other fields: App category **Sports** · Tags: Tennis · Email: the same address
 
     en-US: First release of 10nis for Android: tennis diary, session summary, level, coaching notes, practice library, gear and Mabar.
     id:    Rilis pertama 10nis untuk Android: diary tenis, ringkasan sesi, level, catatan coaching, pustaka latihan, gear, dan Mabar.
+
+## Release notes for 0.2.0 (build 2)
+
+en-US:
+
+    What's new in 0.2.0
+    • Draws: log a game as a draw (Seri), and a 3-3 score is accepted
+    • Pick the rackets you used in each session or coaching note, more than one if you like. String wear in Gear now follows how often each racket is played
+    • Paste a Kuyy or Reclub link on Start playing: 10nis tells mabar from coaching and fills in the place
+    • Fixes: sign-out cleanup and fewer repeated save attempts
+
+id:
+
+    Yang baru di 0.2.0
+    • Seri: catat game seri, dan skor 3-3 sekarang bisa disimpan
+    • Pilih raket yang dipakai di tiap sesi atau catatan coaching, boleh lebih dari satu. Umur senar di Gear kini ikut seberapa sering tiap raket dipakai
+    • Tempel link Kuyy atau Reclub di Mulai main: 10nis cek itu mabar atau coaching, lalu isi tempatnya
+    • Perbaikan: data akun dibersihkan saat keluar, dan simpan gagal tidak diulang terus

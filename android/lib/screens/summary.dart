@@ -6,6 +6,7 @@ import '../account/save_nudge.dart';
 import '../app_state.dart';
 import '../diary/content.dart';
 import '../diary/logic.dart';
+import '../gear/racket_chips.dart';
 import '../l10n.dart';
 import '../share/share_section.dart';
 import '../theme.dart';
@@ -25,7 +26,7 @@ class SummaryScreen extends StatelessWidget {
         builder: (context, _) {
           final p = state.playById(playId), c = context.c;
           if (p == null) return Scaffold(body: AppPage(children: [TitleText(t('Sesi tidak ditemukan', 'Session not found'))]));
-          final r = winLoss(p.games), pr = praise(r.w, r.l, p.id);
+          final r = winLoss(p.games), pr = praise(r.w, r.l, p.id, r.d);
           final good = topTags(tagItems(p), bad: false, n: 3), bad = topTags(tagItems(p), bad: true);
           final rt = state.playRatings?[p.id];
           final hasNotes = p.good.isNotEmpty || p.bad.isNotEmpty || p.lesson != null;
@@ -45,6 +46,7 @@ class SummaryScreen extends StatelessWidget {
                 stat('${p.games.length}', t('game', p.games.length == 1 ? 'game' : 'games')),
                 stat('${r.w}', t('menang', 'won')),
                 stat('${r.l}', t('kalah', 'lost')),
+                if (r.d > 0) stat('${r.d}', t('seri', 'drawn')),
               ])),
               if (rt != null) ...[
                 AppCard(
@@ -76,7 +78,7 @@ class SummaryScreen extends StatelessWidget {
                     for (final (i, g) in p.games.indexed)
                       ListTile(
                         onTap: () => showGameSheet(context, state, p, i),
-                        leading: SizedBox(width: 40, child: ResultPill(g.won ? '✓' : '✕', won: g.won)),
+                        leading: SizedBox(width: 40, child: ResultPill(g.won ? '✓' : g.drawn ? '=' : '✕', won: g.won, drawn: g.drawn)),
                         title: Text('Game ${i + 1}${g.scoreText.isEmpty ? '' : ' · ${g.scoreText}'}',
                             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                         subtitle: g.note == null ? null : Text('“${g.note}”', style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 13)),
@@ -92,6 +94,7 @@ class SummaryScreen extends StatelessWidget {
                         size: 13)),
                 SoftButton(label: t('Tambah game', 'Add a game'), icon: Icons.add, onPressed: () => showGameSheet(context, state, p)),
               ]),
+              PlayRacketCard(state: state, play: p),
               if (good.isNotEmpty) ...[
                 SectionHead(t('👍 Yang jalan bagus', '👍 What went well')),
                 AppCard(

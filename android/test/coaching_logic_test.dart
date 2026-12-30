@@ -84,4 +84,15 @@ void main() {
     expect(feelText.keys, [1, 2, 3]);
     expect(feelText[3], '🔥 Great');
   });
+
+  test('coaching rackets: only sent when known', () {
+    final known = applyCoachingForm({'id': 'n', 'held_on': '2026-12-01', 'topics': ['servis'], 'racket_ids': ['r1', 'r2']}, null)!;
+    expect(coachingRow(known)['racket_ids'], ['r1', 'r2']);
+    final none = applyCoachingForm({'id': 'n', 'held_on': '2026-12-01', 'topics': ['servis'], 'racket_ids': <String>[]}, null)!;
+    expect(coachingRow(none).containsKey('racket_ids'), true);
+    expect(coachingRow(none)['racket_ids'], null);
+    // An older note edited without touching rackets: no racket_ids in the row, so the server keeps its list.
+    final oldNote = applyCoachingForm({'id': 'o', 'held_on': '2026-12-01', 'topics': ['servis']}, {'id': 'o', 'pr_tries': 1})!;
+    expect(coachingRow(oldNote).containsKey('racket_ids'), false);
+  });
 }

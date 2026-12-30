@@ -9,9 +9,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app_state.dart';
+import '../diary/models.dart' show idsOf;
 import 'gear_logic.dart';
 
 const _gearKey = '10nis-gear', _wkKey = '10nis-gear-wk', _unitKey = '10nis-tension-unit', _catKey = '10nis-gear-cat';
+const _lastRacketsKey = '10nis-last-rackets'; // same key as the web
 const siteUrl = 'https://10nis.win';
 
 class GearState extends ChangeNotifier {
@@ -25,6 +27,47 @@ class GearState extends ChangeNotifier {
     } catch (_) {}
     app.onAccountDrop.add(_dropSynced);
     if (app.accountDropped) _dropSynced();
+    app.gear = this;
+  }
+
+  /// The coaching notes, for string wear (set at start-up in main.dart).
+  List<Map<String, dynamic>> Function() coachings = () => const [];
+
+  /// The rackets a session or a note names that are still in the bag, in the order picked.
+  List<String> inBag(List<String> ids) => [for (final id in ids) if (byId(id) != null) id];
+
+  /// The rackets picked last time, still in the bag; with only one racket, that one.
+  List<String> get lastRackets {
+    var ids = <String>[];
+    try {
+      ids = inBag(((jsonDecode(_prefs.getString(_lastRacketsKey) ?? '[]') as List).whereType<String>()).toList());
+    } catch (_) {}
+    return ids.isNotEmpty ? ids : rackets.length == 1 ? [rackets.first['id'] as String] : <String>[];
+  }
+
+  void rememberRackets(List<String> ids) {
+    if (ids.isNotEmpty) _prefs.setString(_lastRacketsKey, jsonEncode(ids));
+  }
+
+  /// "🎾 Pure Aero · Ezone", or '' when no racket in the bag was picked.
+  String racketLine(List<String> ids) {
+    final names = [for (final id in inBag(ids)) racketName(byId(id)!)];
+    return names.isEmpty ? '' : '🎾 ${names.join(' · ')}';
+  }
+
+  /// String wear for one racket, shared out by the sessions and coaching notes that name it.
+  Wear? wear(Racket r) {
+    String day(String iso) {
+      final d = DateTime.tryParse(iso)?.toLocal();
+      return d == null ? '' : todayIso(d);
+    }
+
+    final uses = <RacketUse>[
+      for (final p in app.diary)
+        if (!p.open) (ids: inBag(p.racketIds), day: day(p.startedAt)),
+      for (final l in coachings()) (ids: inBag(idsOf(l['racket_ids'])), day: '${l['held_on'] ?? ''}'),
+    ];
+    return wearOf(r, hoursPerWeek, uses: uses);
   }
 
   /// After a sign-out: only rackets with unsaved edits stay on this phone.

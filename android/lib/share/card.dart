@@ -59,8 +59,8 @@ String playShareText(Play p) {
   final r = winLoss(p.games), good = topTags(tagItems(p), bad: false), bad = topTags(tagItems(p), bad: true, n: 1).firstOrNull;
   return [
     '🎾 *${l10n.t('Diary tenis', 'Tennis diary')}* · ${DateFormat('EEE, d MMM', l10n.dateLocale).format(DateTime.parse(p.startedAt).toLocal())}${p.place != null ? ' · ${p.place}' : ''}',
-    l10n.t('*${r.w} menang · ${r.l} kalah*', '*${r.w} won · ${r.l} lost*'),
-    p.games.map((g) => '${g.won ? '✅' : '❌'}${g.scoreText.isEmpty ? '' : ' ${g.scoreText}'}').join('  '),
+    l10n.t('*${r.w} menang · ${r.d > 0 ? '${r.d} seri · ' : ''}${r.l} kalah*', '*${r.w} won · ${r.d > 0 ? '${r.d} drawn · ' : ''}${r.l} lost*'),
+    p.games.map((g) => '${g.won ? '✅' : g.drawn ? '🤝' : '❌'}${g.scoreText.isEmpty ? '' : ' ${g.scoreText}'}').join('  '),
     if (good.isNotEmpty) '👍 ${l10n.t('Jalan', 'Worked')}: ${good.map((x) => tags[x.t]!.good.toLowerCase()).join(', ')}',
     if (bad != null) '🎯 ${l10n.t('Fokus berikutnya', 'Next focus')}: ${tags[bad.t]!.bad.toLowerCase()}',
     if (p.lesson != null) '💡 ${p.lesson}',
@@ -135,7 +135,7 @@ class _CardPainter {
                 ..color = t.line
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 3));
-      final lbl = g.scoreText.isEmpty ? (g.won ? '✓' : '✕') : g.scoreText;
+      final lbl = g.scoreText.isEmpty ? (g.won ? '✓' : g.drawn ? '=' : '✕') : g.scoreText;
       _text(lbl, left + size / 2, top + size * .62, lbl.length > 3 ? size * .3 : size * .36, FontWeight.w800, g.won ? t.accentInk : t.muted, align: 0);
     }
     return rows * (size + gap);
@@ -157,7 +157,7 @@ class _CardPainter {
   void paint(Canvas canvas) {
     x = canvas;
     final r = winLoss(p.games), n = p.games.length;
-    final head = praise(r.w, r.l, p.id).h.replaceAll(RegExp(r"[^\p{L}\p{N}\s,.!?'-]", unicode: true), '').trim();
+    final head = praise(r.w, r.l, p.id, r.d).h.replaceAll(RegExp(r"[^\p{L}\p{N}\s,.!?'-]", unicode: true), '').trim();
     final day = DateFormat('EEEE, d MMMM', l10n.dateLocale).format(DateTime.parse(p.startedAt).toLocal());
     final where = p.place != null ? ' · ${p.place}' : '';
     _rect(0, 0, _w, _h, t.bg);
@@ -214,7 +214,7 @@ class _CardPainter {
       for (final (i, g) in p.games.take(rows).indexed) {
         final yy = y + 42 + i * 58;
         _text('Game ${i + 1}', _m, yy, 32, FontWeight.w500, t.muted);
-        _text(g.won ? l10n.t('Menang', 'Won') : l10n.t('Kalah', 'Lost'), _m + 260, yy, 32, FontWeight.w700, g.won ? t.accent : t.ink);
+        _text(g.won ? l10n.t('Menang', 'Won') : g.drawn ? l10n.t('Seri', 'Draw') : l10n.t('Kalah', 'Lost'), _m + 260, yy, 32, FontWeight.w700, g.won ? t.accent : t.ink);
         _text(g.scoreText, _w - _m, yy, 34, FontWeight.w700, t.ink, align: 1);
       }
       if (n > rows) _text(l10n.t('+ ${n - rows} game lagi', '+ ${n - rows} more ${_games(n - rows)}'), _m, y + 42 + rows * 58, 28, FontWeight.w500, t.muted);

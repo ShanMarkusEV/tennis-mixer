@@ -9,12 +9,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'diary/logic.dart';
+import 'gear/gear_state.dart';
 import 'diary/models.dart';
 
 const supabaseUrl = 'https://tuaomjxnhlwhddiucigb.supabase.co';
 // The publishable key, the same one the web app ships. Row-level security protects the data, not this key.
 const supabaseAnonKey = 'sb_publishable_iYVtpH-Yb_ysG9liQ-NINw_h2DRDdNq';
-const appVersion = '0.1.0';
+const appVersion = '0.2.0';
 
 const _diaryKey = '10nis-diary', _onboardKey = '10nis-onboard', _formatKey = '10nis-last-format', _placeKey = '10nis-last-place';
 
@@ -92,6 +93,9 @@ class AppState extends ChangeNotifier {
   // account and refused. Unsaved edits stay.
   static const _ownerKey = '10nis-owner';
   final onAccountDrop = <VoidCallback>[];
+
+  /// The rackets, for the screens that let a session name them (set by GearState when it loads).
+  GearState? gear;
   bool accountDropped = false;
 
   void _followOwner() {
@@ -172,7 +176,7 @@ class AppState extends ChangeNotifier {
   }
 
   // ---------- the diary ----------
-  Play startPlay({String place = '', required String format}) {
+  Play startPlay({String place = '', required String format, List<String> rackets = const []}) {
     final open = openPlay;
     if (open != null) return open;
     final p = Play(
@@ -180,6 +184,7 @@ class AppState extends ChangeNotifier {
       startedAt: DateTime.now().toUtc().toIso8601String(),
       place: place.trim().isEmpty ? null : place.trim().substring(0, place.trim().length.clamp(0, 120)),
       format: format,
+      racketIds: [...rackets],
       dirty: true,
     );
     diary.insert(0, p);
@@ -199,7 +204,7 @@ class AppState extends ChangeNotifier {
     if (p.place != null) _prefs.setString(_placeKey, p.place!);
     touch(p);
     final r = winLoss(p.games);
-    track('play_end', {'games': p.games.length, 'format': p.format, 'w': r.w, 'l': r.l});
+    track('play_end', {'games': p.games.length, 'format': p.format, 'w': r.w, 'l': r.l, 'd': r.d});
   }
 
   Future<void> deletePlay(Play p) async {
@@ -228,8 +233,12 @@ class AppState extends ChangeNotifier {
 
   bool get _hasUnsaved => diary.any((p) => p.dirty) || (onboard != null && onboard!.done && !onboard!.synced && onboard!.level != null);
 
+  /// Widget tests: no server calls (there is no Supabase in a test).
+  @visibleForTesting
+  bool noServer = false;
+
   void queueSync() {
-    if (!_hasUnsaved) return;
+    if (!_hasUnsaved || noServer) return;
     _syncTimer?.cancel();
     _syncTimer = Timer(const Duration(milliseconds: 800), _sync);
   }
@@ -278,7 +287,7 @@ class AppState extends ChangeNotifier {
     try {
       final data = await _sb
           .from('plays')
-          .select('id, started_at, ended_at, place, games, lesson, format, good, bad, racket_id')
+          .select('id, started_at, ended_at, place, games, lesson, format, good, bad, racket_id, racket_ids')
           .order('started_at', ascending: false)
           .limit(60);
       diary = mergeFromServer(diary, [for (final r in data) Play.fromJson(r)]);
@@ -345,6 +354,7 @@ class AppState extends ChangeNotifier {
   }
 
   void track(String event, [Map<String, dynamic> props = const {}]) {
+    if (noServer) return;
     _sb.rpc('track', params: {
       'device': device,
       'event': event,

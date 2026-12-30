@@ -44,16 +44,35 @@ void main() {
   });
 
   test('wear: hours from weeks × hours per week, or the weeks alone, whichever is further', () {
-    expect(wearOf({}, 4, now), null);
+    expect(wearOf({}, 4, now: now), null);
     // 14 days, 4 h/week -> 8 h of 20 (40%); 2 of 6 weeks (33%) -> ok
-    var w = wearOf({'string_type': 'poly', 'strung_on': '2026-11-18'}, 4, now)!;
+    var w = wearOf({'string_type': 'poly', 'strung_on': '2026-11-18'}, 4, now: now)!;
     expect((w.hrs, w.days, w.level), (8, 14, 'ok'));
     // 35 days, 2 h/week -> 10 h (50%); 5 of 6 weeks (83%) -> amber
-    w = wearOf({'string_type': 'poly', 'strung_on': '2026-10-28'}, 2, now)!;
+    w = wearOf({'string_type': 'poly', 'strung_on': '2026-10-28'}, 2, now: now)!;
     expect(w.level, 'amber');
     // 28 days, 8 h/week -> 32 h of 20 -> red
-    w = wearOf({'string_type': 'poly', 'strung_on': '2026-11-04'}, 8, now)!;
+    w = wearOf({'string_type': 'poly', 'strung_on': '2026-11-04'}, 8, now: now)!;
     expect((w.hrs, w.level), (32, 'red'));
+  });
+
+  test('racket share: sessions that name rackets since stringing, split between their rackets', () {
+    final r = {'id': 'a', 'strung_on': '2026-11-18'};
+    // Nothing names a racket yet: all of the play counts.
+    expect(racketShare(r, []), (share: 1.0, sessions: 0));
+    expect(racketShare(r, [(ids: <String>[], day: '2026-11-20')]), (share: 1.0, sessions: 0));
+    // A two-racket session counts half; one without this racket counts nothing; before stringing is ignored.
+    final sh = racketShare(r, [
+      (ids: ['a', 'b'], day: '2026-11-20'),
+      (ids: ['a'], day: '2026-11-21'),
+      (ids: ['b'], day: '2026-11-22'),
+      (ids: ['a'], day: '2026-11-10'),
+    ]);
+    expect(sh.sessions, 3);
+    expect(sh.share, closeTo(0.5, 1e-9));
+    // Hours are shared out the same way: 14 days × 4 h/week = 8 h, half of it here.
+    final w = wearOf({...r, 'string_type': 'poly'}, 4, now: now, uses: [(ids: ['a', 'b'], day: '2026-11-20')])!;
+    expect((w.hrs, w.share, w.sessions), (4, 0.5, 1));
   });
 
   test('catalog search: words in any order, exact numbers, unit words ignored', () {
