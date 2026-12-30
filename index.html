@@ -96,6 +96,7 @@ main{max-width:640px;margin:0 auto;padding:24px 18px 210px}
 .btn.big{padding:15px 18px;font-size:16px;border-radius:14px;width:100%}
 .btn.text{background:none;border:0;box-shadow:none;padding:8px 4px;color:var(--muted);font-weight:700}
 .btn.text:active{transform:none}
+a.btn{text-decoration:none}
 .btn.text.danger{color:var(--warn)}
 
 /* format choice */
@@ -643,7 +644,7 @@ details.past .match{box-shadow:none}
 
 <script>
 // Bump with every release (also reported with usage counts, so we can see which versions are in use).
-const APP_VERSION = '0.15.3';
+const APP_VERSION = '0.16.0';
 const KEY = 'tennis-mixer-v1';
 // Where this visit came in (read before routing rewrites the address), for the "where do players come from" count.
 const ENTRY = {path: location.pathname, ref: document.referrer};
@@ -1779,7 +1780,7 @@ function viewBeranda() {
   document.title = '10nis · Diary tenis kamu';
   const op = openPlay(), done = diary.filter(p => p.ended_at);
   if (!onboard || !onboard.done) {
-    if (!diary.length) return `${inAppBanner()}
+    if (!diary.length) return `${inAppBanner()}${playBanner()}
     <p class="kicker">10nis.win</p>
     <h1 class="title">Skor cuma awal.</h1>
     <p class="sub" style="font-size:16px">10nis bantu kamu jadi lebih baik. Catat tiap game waktu main, tulis apa yang jalan dan apa yang belum, lalu dapat tips sesudahnya.</p>
@@ -1792,6 +1793,7 @@ function viewBeranda() {
       <li><span>Selesai main<small>Sekali catat apa yang bagus dan yang kurang, lalu dapat ringkasan, pujian, dan 1–2 hal yang perlu dilatih.</small></span></li>
     </ol></div>
     <button class="pinbar ghost" onclick="goTab('players')">${ic('users')}<span class="grow"><b>Atur mabar grup</b><small>Ronde adil, skor dan klasemen untuk main bareng. Ada di menu Mabar.</small></span>${ic('arrow')}</button>
+    ${isIOS || isAndroid ? '' : `<a class="pinbar ghost" href="${PLAY_URL}" target="_blank" rel="noopener" onclick="track('play', {from: 'landing'})">${ic('ball')}<span class="grow"><b>Ada juga di Google Play</b><small>Pakai HP Android? Pasang aplikasi 10nis. Akun dan catatannya sama.</small></span>${ic('arrow')}</a>`}
     ${LEGAL}`;
   }
   const stale = op && Date.now() - new Date(op.started_at) > 12 * 36e5;
@@ -1800,7 +1802,7 @@ function viewBeranda() {
   const g30 = recentGames(30), r30 = wl(g30), weak = topTags(recentTagItems(30), 'bad', 2), ft = focusTag();
   const history = [...done.map(p => ({at: p.started_at, p})), ...coachings.map(l => ({at: l.held_on + 'T12:00:00', l}))]
     .sort((a, b) => new Date(b.at) - new Date(a.at));
-  return `${inAppBanner()}
+  return `${inAppBanner()}${playBanner()}
   ${heroCard(op)}
   ${canCard()}
   ${saveNudge(3, canState().cans > 0)}
@@ -1855,7 +1857,7 @@ function viewMulai() {
   if (!ob) ob = {step: 0, level: null};
   document.title = 'Mulai · 10nis';
   const dots = `<div class="dots">${[0, 1].map(i => `<i class="${i <= ob.step ? 'on' : ''}"></i>`).join('')}</div>`;
-  if (ob.step === 0) return `${dots}
+  if (ob.step === 0) return `${dots}${playBanner()}
     <p class="kicker">Selamat datang</p>
     <h1 class="title">Diary tenis kamu</h1>
     <p class="sub" style="font-size:16px">Main sendiri, main bareng teman, atau mabar di Reclub/Kuyy: catat di 10nis. Habis main, kamu dapat ringkasan dan 1–2 hal yang perlu dilatih.</p>
@@ -3104,10 +3106,12 @@ async function installApp() {
 }
 const shareCard = () => `<div class="sec-head"><p class="label">10nis on your phone</p></div>
   <div class="card">
-    <p class="muted" style="margin-bottom:12px">${standalone() ? "You're using the 10nis app." : 'Add 10nis to your home screen to open it like an app.'} Playing with friends who'd like it? Send it to them.</p>
+    <p class="muted" style="margin-bottom:12px">${isIOS ? (standalone() ? "You're using the 10nis app." : 'Add 10nis to your home screen to open it like an app.')
+      : 'The 10nis app for Android is on Google Play, with the same account and sessions.'} Playing with friends who'd like it? Send it to them.</p>
     <div class="row" style="flex-wrap:wrap">
-      ${standalone() ? '' : `<button class="btn sm primary" onclick="installApp()">${ic('plus')}Add to home screen</button>`}
-      <button class="btn sm ${standalone() ? 'primary' : 'soft'}" onclick="shareApp()">${ic('share')}Share 10nis</button>
+      ${isIOS ? (standalone() ? '' : `<button class="btn sm primary" onclick="installApp()">${ic('plus')}Add to home screen</button>`)
+        : `<a class="btn sm primary" href="${PLAY_URL}" target="_blank" rel="noopener" onclick="track('play', {from: 'account'})">${ic('arrow')}Get it on Google Play</a>`}
+      <button class="btn sm ${isIOS && standalone() ? 'primary' : 'soft'}" onclick="shareApp()">${ic('share')}Share 10nis</button>
     </div>
     ${iosHelp && !standalone() ? `<div class="lvpick" style="margin-top:12px"><strong>On iPhone</strong>
       <p>1. In Safari, tap the Share button ${ic('share')} at the bottom of the screen.<br>2. Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</p></div>` : ''}
@@ -4155,6 +4159,13 @@ async function finishGuestMerge() {
 // "Not now" on a nudge hides it for a few days.
 const snoozed = k => { try { return +localStorage.getItem(k) > Date.now(); } catch (e) { return false; } };
 const snooze = (k, days) => { try { localStorage.setItem(k, Date.now() + days * 864e5); } catch (e) {} };
+// The Android app is on Google Play: Android visitors get a card on Beranda pointing there ("Nanti" hides it for 2 weeks).
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=ten.tennis.win';
+const playBanner = () => isAndroid && !inApp() && !snoozed('10nis-play') ? `<div class="card" style="padding:14px 16px">
+  <p style="margin:0 0 4px"><b>10nis sekarang ada di Google Play</b></p>
+  <p class="muted" style="margin:0 0 10px;font-size:13px">Pasang aplikasinya di HP Android kamu. Masuk dengan akun Google yang sama, catatanmu ikut.</p>
+  <div class="row" style="flex-wrap:wrap"><a class="btn sm primary" href="${PLAY_URL}" target="_blank" rel="noopener" onclick="track('play', {from: 'beranda'})">${ic('arrow')}Pasang dari Google Play</a>
+    <button class="btn sm text" onclick="snooze('10nis-play', 14); render()">Nanti</button></div></div>` : '';
 const inAppBanner = () => inApp() && !snoozed('10nis-inapp') ? `<div class="card" style="padding:14px 16px">
   <p style="margin:0 0 4px"><b>Open in your browser</b></p>
   <p class="muted" style="margin:0 0 10px;font-size:13px">You're inside ${esc(browserKind().replace(/^.* in-app /, ''))}. What you save here stays here; open 10nis in ${isAndroid ? 'Chrome' : 'Safari'} to keep everything in one place.</p>
