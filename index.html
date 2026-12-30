@@ -4159,13 +4159,23 @@ async function finishGuestMerge() {
 // "Not now" on a nudge hides it for a few days.
 const snoozed = k => { try { return +localStorage.getItem(k) > Date.now(); } catch (e) { return false; } };
 const snooze = (k, days) => { try { localStorage.setItem(k, Date.now() + days * 864e5); } catch (e) {} };
-// The Android app is on Google Play: Android visitors get a card on Beranda pointing there ("Nanti" hides it for 2 weeks).
+// The Android app is on Google Play: Android visitors get a card on onboarding and Beranda pointing there, only on the
+// first day it appears (so it doesn't flicker away mid-visit), then never again. Tapping either button hides it at once.
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=ten.tennis.win';
-const playBanner = () => isAndroid && !inApp() && !snoozed('10nis-play') ? `<div class="card" style="padding:14px 16px">
+function playFirstDay() {
+  try {
+    if (localStorage.getItem('10nis-play-done')) return false;
+    let d = localStorage.getItem('10nis-play-seen');
+    if (!d) { d = today(); localStorage.setItem('10nis-play-seen', d); }
+    return d === today();
+  } catch (e) { return false; }
+}
+const playDone = () => { try { localStorage.setItem('10nis-play-done', '1'); } catch (e) {} };
+const playBanner = () => isAndroid && !inApp() && playFirstDay() ? `<div class="card" style="padding:14px 16px">
   <p style="margin:0 0 4px"><b>10nis sekarang ada di Google Play</b></p>
   <p class="muted" style="margin:0 0 10px;font-size:13px">Pasang aplikasinya di HP Android kamu. Masuk dengan akun Google yang sama, catatanmu ikut.</p>
-  <div class="row" style="flex-wrap:wrap"><a class="btn sm primary" href="${PLAY_URL}" target="_blank" rel="noopener" onclick="track('play', {from: 'beranda'})">${ic('arrow')}Pasang dari Google Play</a>
-    <button class="btn sm text" onclick="snooze('10nis-play', 14); render()">Nanti</button></div></div>` : '';
+  <div class="row" style="flex-wrap:wrap"><a class="btn sm primary" href="${PLAY_URL}" target="_blank" rel="noopener" onclick="track('play', {from: 'beranda'}); playDone(); setTimeout(render)">${ic('arrow')}Pasang dari Google Play</a>
+    <button class="btn sm text" onclick="playDone(); render()">Nanti</button></div></div>` : '';
 const inAppBanner = () => inApp() && !snoozed('10nis-inapp') ? `<div class="card" style="padding:14px 16px">
   <p style="margin:0 0 4px"><b>Open in your browser</b></p>
   <p class="muted" style="margin:0 0 10px;font-size:13px">You're inside ${esc(browserKind().replace(/^.* in-app /, ''))}. What you save here stays here; open 10nis in ${isAndroid ? 'Chrome' : 'Safari'} to keep everything in one place.</p>
